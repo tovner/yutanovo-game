@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Ютаново • Поиск парковки</title>
+<title>Ютаново 3.0 • Живой двор</title>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
 :root{color:#fffdf1;--sun:#ffda4e;--pad:clamp(12px,2.4vmin,26px);--bg:#122431f5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
@@ -144,6 +144,17 @@ p{font-size:15px;line-height:1.5;color:#dbe5e7;margin:12px 0 19px}
 #rides canvas{width:90%;max-width:220px;height:auto}
 #rides span{color:#bcd4e2;font-size:12px}#rides b{color:#ffda4e}
 @media(max-height:480px){#rides canvas{max-width:124px}#rides button{padding:5px}#fleet h2{margin:3px 0 9px}}
+#horn{position:absolute;bottom:79px;left:0;width:46px;padding:0}
+.live{color:#70e1bd}
+#m4.next{padding-block:clamp(17px,3.3vh,36px);background:#ffda4e}
+#m4.next em{background:#152e40;color:#ffda4e;border-radius:7px;text-align:center;font-size:23px;line-height:33px;font-style:normal}
+#m4.next b{font-size:clamp(19px,2vw,28px)}
+.choice strong{font-size:26px}
+#ride0[hidden]+button{grid-column:1/-1}
+#select header{display:flex;font-size:10px;letter-spacing:.09em}
+@media(max-width:760px),(pointer:coarse){#horn{bottom:100px}}
+@media(max-height:550px){#horn{bottom:66px}#select header{display:none}#m4.next{padding-block:9px}}
+@media(max-width:550px){#horn{top:180px;bottom:auto;min-height:36px;width:38px}}
 </style></head>
 <body>
 <canvas id="scene" aria-label="Ютаново. Проедьте по часовой стрелке и вернитесь к старту, не задев машины."></canvas>
@@ -160,25 +171,27 @@ p{font-size:15px;line-height:1.5;color:#dbe5e7;margin:12px 0 19px}
 <div class="panel" id="speedbox"><span id="gear">D</span><span id="speed">0</span><span class="small">км/ч</span></div>
 <div id="intro"><button class="yellow" id="start" aria-label="Начать круг без касаний"><svg viewBox="0 0 24 24"><path d="M4 21V4Q8 1 12 4T21 4V15Q16 18 12 15T4 15" fill="currentColor"/></svg>Начать заезд</button></div>
 <div class="panel" id="guide"><kbd>←</kbd><kbd>→</kbd> Руль　<kbd>↑</kbd> Газ　<kbd>↓</kbd> Тормоз / назад　<kbd>Пробел</kbd> Стоп</div>
-<div id="controls"><div><button id="left" aria-label="Влево"><svg viewBox="0 0 24 24"><path d="M15 5L8 12L15 19"/></svg></button><button id="right" aria-label="Вправо"><svg viewBox="0 0 24 24"><path d="M9 5L16 12L9 19"/></svg></button></div><div><button id="back" aria-label="Тормоз и задний ход"><svg viewBox="0 0 24 24"><path d="M5 9L12 16L19 9"/></svg></button><button id="gas" aria-label="Газ"><svg viewBox="0 0 24 24"><path d="M5 14L12 7L19 14M5 20L12 13L19 20"/></svg></button></div></div>
+<button id="horn" title="Клаксон (H)" aria-label="Клаксон"><svg viewBox="0 0 24 24"><path d="M3 9h5l8-5v16l-8-5H3z M19 8q4 4 0 8"/></svg></button><div id="controls"><div><button id="left" aria-label="Влево"><svg viewBox="0 0 24 24"><path d="M15 5L8 12L15 19"/></svg></button><button id="right" aria-label="Вправо"><svg viewBox="0 0 24 24"><path d="M9 5L16 12L9 19"/></svg></button></div><div><button id="back" aria-label="Тормоз и задний ход"><svg viewBox="0 0 24 24"><path d="M5 9L12 16L19 9"/></svg></button><button id="gas" aria-label="Газ"><svg viewBox="0 0 24 24"><path d="M5 14L12 7L19 14M5 20L12 13L19 20"/></svg></button></div></div>
 <div id="shade" hidden><div id="modal" class="panel" role="dialog" aria-modal="true" aria-labelledby="heading"><div id="eyebrow"></div><h2 id="heading"></h2><p id="desc"></p><button id="resume" class="yellow"></button><button id="again">На старт</button><button id="menuLink">В меню режимов</button></div></div>
 </div>
 <section id="garage" aria-label="Главное меню">
 <div id="art"><button id="openPlan"><svg viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17"/></svg>Карта ЖК</button><button id="menuSound" aria-label="Звук"></button><canvas id="skyline" aria-hidden="true"></canvas>
-<div id="wordmark"><strong>ЮТАНОВО</strong><span>ФУРА И ПАРКОВКА</span></div></div>
+<div id="wordmark"><strong>ЮТАНОВО</strong><span>ДВОР • МОСКВА • 3.0</span></div></div>
 <div id="select">
-<header><span id="statusLine">Ютаново</span><div id="steps" aria-hidden="true"><i id="s0"></i><i id="s1"></i><i id="s2"></i><i id="s3"></i><i id="s4"></i></div></header>
-<h2>Выберите режим</h2>
-<div id="choices">
-<button class="choice" id="m0"></button>
-<button class="choice" id="m1" disabled></button>
-<button class="choice" id="m2" disabled></button>
-<button class="choice" id="m3" disabled></button><button class="choice" id="m4"></button>
+<header><span>ЮТАНОВО 3.0</span><span class="live">● ЖИВОЙ ДВОР</span></header>
+<div id="home">
+<h2>Куда едем?</h2>
+<button class="choice next" id="m4"><em> P </em><span><b>Найти парковку</b><small>Успейте занять место раньше соседей</small></span><strong>→</strong></button>
+<button class="choice" id="challenge"><em><svg viewBox="0 0 24 24"><path d="M1 5h14v12H1zM15 9h5l3 4v4h-8"/><circle cx="6" cy="18" r="2"/><circle cx="19" cy="18" r="2"/></svg></em><span><b>Испытание на фуре</b><small>Круг без касаний · три сложности</small></span><strong>›</strong></button>
+<button class="choice" id="m3"><em>↗</em><span><b>Свободная поездка</b><small>Четыре машины и весь район</small></span><strong>›</strong></button>
 </div>
+<div id="difficulty" hidden><h2>Испытание на фуре</h2>
+<button class="choice" id="m0"></button><button class="choice" id="m1"></button><button class="choice" id="m2"></button>
+<button id="goBack">‹ В меню</button></div>
 <p id="rule"></p>
 </div>
 </section><section id="fleet" hidden aria-label="Выбор автомобиля"><div class="panel">
-<button id="fleetBack">‹ В меню</button><small>СВОБОДНАЯ ПОЕЗДКА</small>
+<button id="fleetBack">‹ В меню</button><small id="fleetLabel">СВОБОДНАЯ ПОЕЗДКА</small>
 <h2>Выберите автомобиль</h2><div id="rides"><button id="ride0"><canvas width="360" height="112" id="pic0"></canvas><b id="carName0"></b><span id="carSpec0"></span></button><button id="ride1"><canvas width="360" height="112" id="pic1"></canvas><b id="carName1"></b><span id="carSpec1"></span></button><button id="ride2"><canvas width="360" height="112" id="pic2"></canvas><b id="carName2"></b><span id="carSpec2"></span></button><button id="ride3"><canvas width="360" height="112" id="pic3"></canvas><b id="carName3"></b><span id="carSpec3"></span></button></div></div></section>
 <section id="atlas" hidden aria-label="Обзор карты">
 <canvas id="plan" aria-label="Карта ЖК Ютаново"></canvas>
@@ -674,14 +687,7 @@ function parkStretch(r,from,to){
    let {x,y,a}=r.atDistance(s,side*lane)
    let full=(slots.length+7)%17!==0
    if((r===west&&(s<104||s<238&&side===1))||(r===south&&s<117&&side===-1)||(r===east&&s>east.len-120))full=false
-   slots.push({x,y,a,side,full,r:r.name,s})
-   at(x,y,a,()=>{
-     rect(-gap/2,-8.6,gap+.35,17.2,'#44576535')
-     rect(-gap/2,-7,1.3,14,'#e3dfc5')
-     rect(gap/2-1,-7,1.3,14,'#e3dfc5')
-     rect(-gap/2,-side*8.3,6,1.2,'#dfddc6')
-     rect(gap/2-6,-side*8.3,6,1.2,'#dfddc6')
-   })
+   slots.push({x,y,a,side,full,r:r.name,s,violation:true})
    if(full){let color=pick(paints);slots.at(-1).color=color}
  }
 }
@@ -1423,6 +1429,24 @@ const sound=(()=>{
   src.connect(gain);gain.connect(main);src.start()
   return {speed:src.playbackRate,volume:gain.gain}
  }
+ function fx(type,strength=0){
+ if(!enabled||!ac||!active)return
+ const t=ac.currentTime,hitSound=type==='hit',beep=type==='sensor'
+ const frequencies=hitSound?[94,155]:beep?[1120]:type==='other'?[375,465]:mode<3||!ride?[154,202]:[410,510]
+ const len=hitSound?.138:beep?.064:.34
+ for(const hz of frequencies){
+  const o=ac.createOscillator(),v=ac.createGain()
+  o.type=hitSound?'sawtooth':beep?'sine':'triangle'
+  o.frequency.value=hz
+  if(hitSound)o.frequency.exponentialRampToValueAtTime(29,t+len)
+  v.gain.setValueAtTime(0,t)
+  v.gain.linearRampToValueAtTime(hitSound?.12+Math.min(.09,strength*.001):beep?.049:.092,t+.008)
+  v.gain.setValueAtTime(hitSound?.06:beep?.046:.08,t+len*.65)
+  v.gain.exponentialRampToValueAtTime(.0001,t+len)
+  o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+len)
+ }
+}
+
  function init(){
   const Context=globalThis.AudioContext||globalThis.webkitAudioContext
   if(!Context)return false
@@ -1451,8 +1475,8 @@ const sound=(()=>{
   const ratio=rig.v<0?62:[117,62,40,28,21,17][gear]
   const rpm=Math.min(1320,Math.max(595,speed*ratio)+throttle*109)
   adjust(motor.speed,rpm/600+.007*Math.sin(5.1*t),t,.18)
-  adjust(motor.volume,(mode===4||mode===3&&ride)?.055+.04*throttle:.188+.122*throttle+.02*load,t,.09)
-  adjust(rumble.volume,(mode===4||mode===3&&ride)?.015:.072+.145*throttle+.045*load,t,.16)
+  adjust(motor.volume,(mode===4||mode===3&&ride)?.22+.16*throttle:.188+.122*throttle+.02*load,t,.09)
+  adjust(rumble.volume,(mode===4||mode===3&&ride)?.055+.045*throttle:.072+.145*throttle+.045*load,t,.16)
   adjust(tyres.volume,.103*load**.85,t,.14)
   adjust(tyres.speed,.7+.5*load,t,.2)
   const dist=Math.min(Math.abs(rig.x-1560),Math.abs(rig.y-1960-(rig.x-608)*.49),Math.abs(rig.y+650))
@@ -1486,7 +1510,7 @@ const sound=(()=>{
  indicator()
  addEventListener('pagehide',quiet)
  addEventListener('visibilitychange',()=>{if(document.hidden)quiet();else play()})
- return {play,quiet,mix}
+ return {play,quiet,mix,fx}
 })()
 
 </script><script>
@@ -1556,36 +1580,30 @@ function drawCity(){
  rect(0,road+4,400,h,'#343c51')
  for(let i=0;i<200;i++)rect(Math.floor(rand()*400),horizon+Math.floor(rand()*(h-horizon)),Math.ceil(rand()*17),1,'#f7b19021')
  for(let x=-10;x<420;x+=92)rect(x,road+Math.floor(h*.062),52,3,'#f3c881')
- // Cab, articulated chassis, curtain trailer and five axles.
- const k=Math.min(1,h/242)
- g.save();g.translate(200,road);g.scale(k,k);g.translate(-164,0)
- const black='#0d1b2c',edge='#253850',orange='#d77b21',yellow='#ffbf26',light='#ffe275'
- rect(-6,-3,339,6,'#101d2cbf')
- rect(9,-26,310,13,black);rect(2,-24,208,3,edge)
- rect(0,-95,226,73,black);rect(2,-93,222,68,orange);rect(3,-92,220,63,yellow)
- rect(3,-92,220,3,light);rect(3,-88,219,3,'#fdac20')
- for(let x=5;x<221;x+=5){rect(x,-86,2,55,'#ffce42');rect(x,-34,2,4,edge)}
- for(let i=0;i<3;i++){let x=9+i*12;poly([x,-37,x+18,-85,x+25,-85,x+7,-37],edge)}
- g.save();g.translate(67,-51);g.transform(1,0,-.12,1,0,0);g.fillStyle=black;g.font='900 25px Arial';g.fillText('ЮТАНОВО',0,0,141);g.restore()
- rect(2,-29,221,2,light);rect(3,-24,5,4,'#fc5c42')
- for(let x=106;x<190;x+=38){rect(x,-20,34,11,black);rect(x+2,-19,30,7,'#526278');rect(x+2,-18,30,1,'#97a7b3')}
- rect(230,-36,16,22,edge);rect(232,-32,7,9,'#808a98')
- poly([244,-21,244,-94,282,-94,300,-77,300,-68,312,-43,321,-39,323,-17,244,-17],black)
- poly([247,-23,247,-91,281,-91,297,-76,297,-69,309,-41,318,-37,318,-22],yellow)
- rect(247,-89,4,65,light);rect(254,-84,22,52,orange);rect(255,-83,21,49,'#ffac24')
- rect(254,-79,19,3,light);rect(254,-73,14,2,light)
- poly([279,-70,299,-70,310,-43,279,-43],black)
- poly([281,-67,297,-67,304,-46,281,-46],'#517386')
- poly([282,-66,294,-66,282,-49],'#a2c6c7')
- rect(303,-59,3,18,black);rect(304,-58,5,10,edge)
- rect(280,-39,7,2,black);rect(287,-79,11,3,light);rect(314,-35,5,12,edge)
- rect(247,-26,74,5,orange);rect(306,-21,17,7,edge);rect(313,-26,7,3,'#fff6be')
- rect(307,-17,15,2,'#afbac0');rect(257,-25,19,10,edge)
- for(let x of [27,52,77,222,293]){
-   circle(x,-11,13,black);circle(x,-11,8,'#8894a4');circle(x,-11,6,edge);circle(x,-11,3,'#e1c393')
-   rect(x-5,-18,10,1,'#fff0cd')
+ const k=Math.min(1,h/280)
+ function sedan(x,y,paint,flip){
+  g.save();g.translate(x,y);g.scale(flip?-k:k,k)
+  rect(-61,-3,126,6,'#192e41')
+  poly([-59,-11,-59,-32,-42,-34,-25,-50,15,-50,38,-33,56,-29,62,-19,62,-9,-59,-9],'#10263a')
+  poly([-56,-12,-56,-29,-40,-31,-23,-47,14,-47,36,-30,54,-26,59,-18,59,-12],paint)
+  poly([-34,-31,-21,-44,11,-44,30,-31],'#244359')
+  poly([-27,-33,-19,-42,-6,-42,-17,-33],'#688fa2')
+  rect(-3,-45,3,14,paint);rect(-55,-29,104,2,'#ffffff70');rect(-55,-16,113,4,'#101d3e55')
+  rect(-56,-27,7,6,'#fc4e49');rect(49,-25,8,4,'#fff1bf');rect(3,-26,7,2,ink)
+  for(const x of [-35,36]){circle(x,-10,11,ink);circle(x,-10,6,'#8c9baa');circle(x,-10,3,'#475064')}
+  g.restore()
  }
- g.restore();g=prev;seed=oldSeed
+ for(const [x,c] of [[13,'#879ab0'],[105,'#d8534e'],[295,'#d4d5bb'],[387,'#377d98']]){
+  g.save();g.translate(x,road);g.scale(.73,.73);sedan(0,0,c,false);g.restore()
+ }
+ const sy=road-46*k
+ rect(183,sy-33*k,34,34*k,ink);rect(186,sy-30*k,28,28*k,'#47d6ae')
+ g.fillStyle=ink;g.textAlign='center';g.font='900 '+Math.floor(25*k)+'px Arial';g.fillText('P',200,sy-7*k)
+ rect(197,sy,5,46*k,ink)
+ for(const x of [150,250])rect(x,road,3,h-road,'#63eac0')
+ rect(151,road+3,99,h-road,'#5deab639')
+ sedan(91,h-9,'#ffcc36',false);sedan(309,h-9,'#59cbbf',true)
+g=prev;seed=oldSeed
 }
 const modes=['Лёгкий','Средний','Хардкор','Свободный','Парковка']
 const descriptions=['Больше места для поворотов','Исходная расстановка машин','Тесные углы и манёвры задним ходом','Выбор автомобиля и весь район','Займите место раньше соперников']
@@ -1612,9 +1630,9 @@ function available(index){
 }
 const fleet=[
  {name:'Фура',max:70},
- {name:'Хэтчбек',max:95,l:10.9,w:5.3,color:'#42dac5',accel:44,turn:.074},
- {name:'Кроссовер',max:110,l:14.4,w:6.7,color:'#e7f1fb',accel:38,turn:.056},
- {name:'Спорткар',max:150,l:12.6,w:5.9,color:'#ff5343',accel:69,turn:.063}
+ {name:'Хэтчбек',max:95,l:10.9,w:5.3,color:'#42dac5',drag:51,brake:142,accel:44,turn:.074},
+ {name:'Кроссовер',max:110,l:14.4,w:6.7,color:'#e7f1fb',drag:32,brake:108,accel:38,turn:.056},
+ {name:'Спорткар',max:150,l:12.6,w:5.9,color:'#ff5343',drag:40,brake:166,accel:69,turn:.063}
 ]
 let ride=0
 function drawRide(p,i){
@@ -1633,25 +1651,30 @@ function drawRide(p,i){
   if(held('back')||held('stop'))for(const y of [-5,3])rect(-13,y,2,2,'#ff2222')
  })
 }
-function showFleet(){
+let choosing=3
+function showFleet(which=3){
+ choosing=which
+ $('fleetLabel').textContent=which===4?'ПОИСК ПАРКОВКИ':'СВОБОДНАЯ ПОЕЗДКА'
+ $('ride0').hidden=which===4
+
  const old=g
  $('fleet').hidden=false;$('garage').inert=true
  fleet.forEach((f,i)=>{
   $('carName'+i).textContent=f.name
-  $('carSpec'+i).textContent=(i+1)+'  ·  '+f.max+' км/ч'
+  $('carSpec'+i).textContent=which===4&&i?i+'  ·  '+(f.l*2/5.5).toFixed(1).replace('.',',')+' м':(i+1)+'  ·  '+f.max+' км/ч'
   g=$('pic'+i).getContext('2d')
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,360,112)
   if(i){g.setTransform(7,0,0,7,180,54);drawRide({x:0,y:0,a:0},i)}
   else{g.setTransform(4.2,0,0,4.2,245,53);truck({x:0,y:0,a:0,b:0})}
-  $('ride'+i).onclick=()=>{ride=i;$('garage').inert=false;selectMode(3,true)}
+  $('ride'+i).onclick=()=>{ride=i;$('garage').inert=false;selectMode(choosing,true)}
  })
- g=old;$('ride'+ride).focus()
+ g=old;$('ride'+(which===4&&!ride?1:ride)).focus()
 }
-$('fleetBack').onclick=()=>{$('fleet').hidden=true;$('garage').inert=false;$('m3').focus()}
+$('fleetBack').onclick=()=>{$('fleet').hidden=true;$('garage').inert=false;$('m'+choosing).focus()}
 function driveRide(dt,steer){
  const f=fleet[ride]
  const goal=held('stop')?0:held('gas')?f.max*unitsPerMetre/3.6:held('back')?-29:0
- const rate=held('stop')?228:goal*rig.v<0?150:goal<0?25:goal?f.accel:37
+ const rate=held('stop')?f.brake*1.7:goal*rig.v<0?f.brake:goal<0?25:goal?f.accel:f.drag
  rig.v+=clamp(goal-rig.v,-dt*rate,dt*rate)
  const k=steer?3.5:7
  rig.wheel+=clamp(steer-rig.wheel,-dt*k,dt*k)
@@ -1662,7 +1685,7 @@ function driveRide(dt,steer){
 }
 
 function selectMode(index,chosen=false){
- if(index===3&&!chosen){if(state!=='menu')menu();showFleet();return}
+ if((index===3||index===4)&&!chosen){if(state!=='menu')menu();showFleet(index);return}
  $('fleet').hidden=true
  if(!available(index))return
  configure(index)
@@ -1679,19 +1702,21 @@ function menu(){
  sound.quiet()
  clearKeys();state='menu'
  $('garage').hidden=false;$('ui').hidden=true;$('shade').hidden=true
- $('statusLine').textContent=testerBuild?'Ютаново · 5 / 5':'Открыто режимов  '+(progress.open+1)+' / 4'
- const lock='<rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/>'
- const play='<path d="M5 12h14M13 6l6 6-6 6"/>'
- for(let i=0;i<5;i++){
-   const button=$('m'+i),locked=!available(i),next=i===(testerBuild?mode:progress.open)
-   button.disabled=locked;button.className='choice'+(next?' next':'')
-   $('s'+i).className=next?'current':locked?'':'done'
-   let record=progress.times[i]&&!locked?'<small class="record">Рекорд  '+duration(progress.times[i])+'</small>':''
-   button.innerHTML='<em>0'+(i+1)+'</em><span><b>'+modes[i]+'</b><small>'+descriptions[i]+'</small>'+record+'</span><svg aria-hidden="true" viewBox="0 0 24 24">'+(locked?lock:play)+'</svg>'
-   button.setAttribute('aria-label',modes[i]+'. '+descriptions[i]+(locked?'. Сначала пройдите режим «'+modes[i-1]+'»':''))
-   button.onclick=()=>selectMode(i)
+ $('home').hidden=false;$('difficulty').hidden=true
+ $('rule').textContent=parkBest?'Лучшая парковка · '+duration(parkBest):'Выберите режим мышью или клавишами 1–3'
+ $('m4').onclick=()=>selectMode(4)
+ $('m3').onclick=()=>selectMode(3)
+ $('challenge').onclick=()=>{
+  $('home').hidden=true;$('difficulty').hidden=false
+  $('rule').textContent='Объедьте ЖК по часовой стрелке и вернитесь на старт'
+  $('m0').focus()
  }
- $('rule').textContent=(testerBuild?'Все режимы доступны сразу. Выберите заезд или нажмите клавишу от 1 до 5.':progress.open===3?'Все режимы открыты. Выберите любой заезд.':'Пройдите круг без касаний, чтобы открыть следующий режим.')+(!persistent?' Прогресс хранится только до закрытия страницы.':'')
+ $('goBack').onclick=()=>{menu();$('challenge').focus()}
+ for(let i=0;i<3;i++){
+  const b=$('m'+i),bestTime=progress.times[i]
+  b.innerHTML='<em>0'+(i+1)+'</em><span><b>'+modes[i]+'</b><small>'+descriptions[i]+'</small>'+(bestTime?'<small class="record">'+duration(bestTime)+'</small>':'')+'</span><strong>›</strong>'
+  b.onclick=()=>selectMode(i)
+ }
  drawCity()
 }
 // Keep static roads and footprints on two small canvases.
@@ -1730,7 +1755,7 @@ function size(){
  W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2,Math.max(1,Math.sqrt(2800000/(W*H))))
  if(canvas.width!==Math.floor(W*dpr))canvas.width=W*dpr
  if(canvas.height!==Math.floor(H*dpr))canvas.height=H*dpr
- scale=Math.max(.95,Math.min(W/163,H/(W<550?352:296),4))*[1,1.31,.68][detail]
+ scale=Math.max(.95,Math.min(W/163,H/(W<550?352:296),4))*[1,1.31,.68][detail]*1.15
 }
 function truck(p){
  const iron='#263a49',black='#142332',gold='#ffbf27',orange='#d77c16'
@@ -1907,7 +1932,7 @@ function pause(){
  if(state==='paused'){resume();return}
  if(state!=='play'&&state!=='ready')return
  resumeState=state;state='paused'
- if(mode===4){modal('ЮТАНОВО  /  ПАУЗА','Поиск парковки','Зелёные точки — свободные места. Стрелка показывает направление по прямой. Оранжевый цвет означает, что соперник уже рядом. При ДТП заезд заканчивается. Во встречном разъезде машины ждут, пока вы освободите путь. Встаньте в разметку передом или задом и замрите на секунду. ↑ газ, ↓ тормоз и задний ход, пробел — стоп.','Продолжить');return}
+ if(mode===4){modal('ЮТАНОВО  /  ПАУЗА','Поиск парковки','Зелёные точки — свободные места. Стрелка указывает направление. У обочины парковка с нарушением. Пропускайте людей и курьеров. H — клаксон. Оранжевый цвет означает, что соперник уже рядом. При ДТП заезд заканчивается. Во встречном разъезде машины ждут, пока вы освободите путь. Встаньте в разметку передом или задом и замрите на секунду. ↑ газ, ↓ тормоз и задний ход, пробел — стоп.','Продолжить');return}
  if(mode===3){
   modal('ЮТАНОВО  /  ПАУЗА','Свободная поездка','Езжайте в любом направлении до границ карты. Объезжайте здания и припаркованные машины. Газ — ↑, руль — ← и →, тормоз и задний ход — ↓.','Продолжить')
   return
@@ -1960,7 +1985,7 @@ function update(dt){
  else camera+=wrap(rig.a-camera)*(1-Math.exp(-dt*5.8))
  crash=collision(rig)
  if(crash){
-   state='crash'
+   sound.fx('hit',Math.abs(rig.v));state='crash'
    if(mode===3){
     modal('СВОБОДНАЯ ПОЕЗДКА',crash.label,'Можно вернуться на несколько метров и продолжить поездку.','Продолжить')
     return
@@ -1970,6 +1995,19 @@ function update(dt){
  }
  if(mode!==3&&rig.s>=finish)finishRun()
 }
+let nextSensor=0
+function sensor(t){
+ if(t<nextSensor||Math.abs(rig.v)>30||!rig.v)return
+ nextSensor=t+85
+ const b=mode===4?playerBox():bodies(rig).at(rig.v<0?-1:0)
+ for(const n of [4,9,16]){
+  const q={...b,...move(b,b.a,Math.sign(rig.v)*(b.l+n/2)),l:n/2,w:b.w+1}
+  if(fixed.some(p=>hit(q,p))||mode===4&&(lot.some(p=>p.occupied&&hit(q,p))||yard.drivers.some(d=>hit(q,d.car))||yard.walkers.some(w=>hit(q,w)))){
+   sound.fx('sensor');nextSensor=t+35*n;break
+  }
+ }
+}
+
 function frame(t){
  if(state==='menu'){requestAnimationFrame(frame);return}
  let dt=Math.min(.09,Math.max(0,(t-last)/1000))
@@ -1977,7 +2015,7 @@ function frame(t){
  if(state==='play'){
    while(dt>0){const d=Math.min(dt,1/100);update(d);dt-=d}
  }
- sound.mix()
+ sound.mix();if(state==="play")sensor(t)
  render(t);requestAnimationFrame(frame)
 }
 // Physical spaces stay independent of the selected traffic layout.
@@ -1988,10 +2026,10 @@ const randomItem=a=>a[Math.floor(Math.random()*a.length)]
 const lot=spaces.map((p,i)=>{
  const raw=i<slots.length?slots[i]:bays[i-slots.length],road=access.find(r=>r.name===p.road)
  const side=raw.side??raw.edge,parallel=!!raw.r
- return {...p,road,s:raw.s,side,parallel,a:parallel?raw.a:raw.a-side*PI/2,l:11,w:5.3}
+ return {...p,anchorX:p.x,anchorY:p.y,road,s:raw.s,side,parallel,a:parallel?raw.a:raw.a-side*PI/2,l:11,w:5.3}
 })
-const playerBox=()=>({...rig,l:10.8,w:5.2})
-let wave=[],nextWave=0,hold=0,misses=0,notice=0,parkBest=0
+const playerBox=()=>({...rig,l:fleet[ride].l,w:fleet[ride].w})
+let hold=0,misses=0,notice=0,parkBest=0
 try{parkBest=Number(localStorage.getItem('yu-parking-best'))||0}catch{}
 // Retain recent bays across restarts, even when storage is unavailable.
 const recentKey='yu-recent-bays-v1'
@@ -2008,41 +2046,8 @@ function followParkingCamera(dt){
  camera+=parkingPan*dt
 }
 function startParking(){
- through.length=0;wave=[];hold=misses=notice=0;parkingPan=0;nextWave=1.8+Math.random()*2.2
- for(const p of lot){p.occupied=true;p.facing=p.a+(p.parallel&&p.s>p.road.len/2?PI:0);p.color=randomItem(paints)}
+ hold=misses=notice=parkingPan=0;yard.start()
  parked=[];fixed=[...bins,...structures.slice(0,11)]
-}
-function parkingWave(){
- const opening=elapsed<5
- const minimum=(opening?120:90)*unitsPerMetre
- const pool=lot.filter(p=>p.occupied&&(!opening||p.road!==south))
- const n=Math.random()<.5?2:3
- let delay=0
- for(let i=wave.length;i<n;i++){
-  // Reserve enough distance for a player moving at full speed during the stagger.
-  const choices=pool.filter(p=>distP(p,rig)>=minimum+85*(delay+.02)&&wave.every(e=>distP(p,e.p)>280))
-  const fresh=choices.filter(p=>!recentBays.includes(p.id))
-  let candidates=fresh.length?fresh:choices
-  if(i===0){
-   // Keep one realistic race to a bay before the more distant alternatives.
-   const reachable=choices.filter(p=>distP(p,rig)<175*unitsPerMetre&&(!opening||p.road===west||p.road===east))
-   const unused=reachable.filter(p=>!recentBays.includes(p.id))
-   if(unused.length)candidates=unused
-   else if(reachable.length)candidates=reachable.filter(p=>!recentBays.slice(-3).includes(p.id))
-   if(!candidates.length)candidates=choices
-  }
-  const roads=[...new Set(candidates.map(p=>p.road))]
-  const other=roads.filter(r=>wave.every(e=>e.p.road!==r))
-  const road=randomItem(other.length&&Math.random()<.78?other:roads)
-  const p=randomItem(candidates.filter(v=>v.road===road))
-  if(!p)break
-  const dir=p.s>p.road.len/2?-1:1
-  wave.push({p,dir,delay,time:0,deadline:18+Math.random()*7,color:randomItem(paints.filter(c=>c!==p.color)),phase:'waiting',car:null})
-  delay+=.18+Math.random()*.82
-  recentBays.push(p.id)
-  if(recentBays.length>30)recentBays.shift()
- }
- try{localStorage.setItem(recentKey,JSON.stringify(recentBays))}catch{}
 }
 const smoothP=t=>t*t*(3-2*t)
 function maneuver(e,u){
@@ -2062,158 +2067,254 @@ function maneuver(e,u){
  q.a+=side*(dir*t-PI/2)
  return q
 }
-// Keep a stopping gap only along the direction the other car is moving.
-// A driver already beside us can still pull away or pass in a wider aisle.
-function yieldsTo(car,old,b){
- if(hit(car,b))return true
- if(!old||distP(car,b)>50)return false
- const dx=car.x-old.x,dy=car.y-old.y,len=Math.hypot(dx,dy)
- if(len<1e-6||dx*(b.x-car.x)+dy*(b.y-car.y)<=0)return false
- const gap=old.waiting?17:clamp(5+len*22,5,17)
- for(let i=1;i<=3;i++){
-  const k=gap*i/(3*len)
-  if(hit({...car,x:car.x+k*dx,y:car.y+k*dy},b))return true
+// Parking simulation. All agents use the same directed road network.
+const yard=(()=>{
+ const drivers=[],walkers=[],open=[],recent=recentBays
+ const profiles=[
+  ['Наглый',68,235,1.8,.99],['Осторожный',43,120,3.9,.84],
+  ['Опытный',61,210,2.1,.98],['Новичок',41,106,5,.74],
+  ['Нетерпеливый',70,145,2.3,.92],['Местный',54,180,2.7,.93]]
+ let clock=0,next=0,entry=0,serial=0,honkAt=0,turnover=0
+ const randRange=(a,b)=>a+(b-a)*Math.random()
+ const sign=r=>r===motorway||r===ring||r===east?1:-1
+ function nearest(r,q){
+  let node=r.nodes[0]
+  for(const n of r.nodes)if(distP(n,q)<distP(node,q))node=n
+  return node.s
  }
- return false
-}
-// After leaving a bay a driver continues independently of its next occupant.
-const through=[]
-function nearestDistance(road,q){
- let best=Infinity,s=0
- for(const node of road.nodes){
-  const d=distP(node,q)
-  if(d<best){best=d;s=node.s}
+ const junction=nearest(brick,south.atDistance(south.len))
+ const exits=[inner,outer].map(r=>nearest(ring,r.atDistance(r.len)))
+ const end=d=>d.r===ring&&d.job!=='exit'?exits[d.branch]:d.r===brick?junction:sign(d.r)>0?d.r.len:0
+ const direction=r=>r===brick?1:sign(r)
+ const nextRoad=d=>d.r===brick?south:d.r===south||d.r===east?west:d.r===west?ring:d.r===ring?(d.job==='exit'?motorway:d.branch?outer:inner):d.r===motorway?null:east
+ function pointOn(r,s){
+  const q=r.atDistance(s)
+  if(direction(r)<0)q.a+=PI
+  return q
  }
- return s
-}
-const toStreet=nearestDistance(brick,south.atDistance(south.len))
-const toHighway=nearestDistance(motorway,ring.atDistance(ring.len))
-const toRing=new Map([inner,outer].map(r=>[r,nearestDistance(ring,r.atDistance(r.len))]))
-function continueRoad(r,dir){
- if(r===ring)return dir<0?[west,0,1]:[motorway,toHighway,-1]
- if(r===west)return dir<0?[ring,0,1]:[south,0,1]
- if(r===east)return dir<0?[inner,0,1]:[south,0,1]
- if(r===inner||r===outer)return dir<0?[east,0,1]:[ring,toRing.get(r),1]
- if(r===south)return dir<0?[west,west.len,-1]:[brick,toStreet,-1]
- return null
-}
-function roadPath(e,extra,origin){
- let r=e.p.road,dir=e.dir,s=e.p.s+dir*((e.p.parallel?21:17)+extra)
- const pts=[[origin.x,origin.y]]
- // Connect the road centrelines and round the corners at junctions.
- for(let j=0;j<7;j++){
-  const end=dir>0?r.len:0
-  for(s+=dir*5;dir*(end-s)>0;s+=dir*5){
-   const p=r.atDistance(s);pts.push([p.x,p.y])
-  }
-  const next=continueRoad(r,dir)
-  if(!next){const p=r.atDistance(end);pts.push([p.x,p.y]);break}
-  ;[r,s,dir]=next
+ function newDriver(job,r,s){
+  const profile=profiles[serial++%profiles.length]
+  const d={job,r,s,profile,branch:Math.random()<.4?1:0,speed:22,waiting:0,horn:randRange(4,6),target:null,seen:new Set(),car:{...pointOn(r,s),color:job==='taxi'?'#ffba19':randomItem(paints),l:11,w:5.3}}
+  drivers.push(d);return d
  }
- for(let pass=0;pass<5;pass++){
-  const prev=pts.slice()
-  for(let j=1;j<pts.length-1;j++)pts[j]=[0,1].map(k=>(prev[j-1][k]+2*prev[j][k]+prev[j+1][k])/4)
+ const blocked=(d,q)=>hit(q,playerBox())||drivers.some(o=>o!==d&&hit(q,o.car))||walkers.some(w=>hit(q,w))
+ function departure(p){
+  const d=newDriver('exit',p.road,p.s)
+  d.p=p;d.dir=sign(p.road);d.progress=0
+  d.car={x:p.x,y:p.y,a:p.facing,l:11,w:5.3,color:p.color}
+  d.startAngle=p.facing;d.speed=0;p.occupied=false
+  open.push({p,phase:'out',owner:d});recent.push(p.id)
+  if(recent.length>30)recent.shift()
+  try{localStorage.setItem(recentKey,JSON.stringify(recent))}catch{}
  }
- return routeLine('traffic',1,...pts)
-}
-function followRoad(e){
- through.push({car:e.car,path:roadPath(e,185,e.car),s:0,speed:185/3.6})
-}
-// Cover all camera rotations, with extra braking room beyond the frame.
-function spawnRadius(){
- return Math.hypot(W*.5,H*.57)/scale+100
-}
-function incoming(e,t){
- const pace=185/3.6
- if(!e.approach){
-  // Approach from the other side when the departing car is still on this road.
-  if(through.includes(e.departed))e.dir*=-1
-  e.approach=roadPath(e,0,maneuver(e,1))
- }
- const path=e.approach
- let s=Math.max(0,(e.deadline-t-2.4)*pace)
- if(!e.car){
-  const clear=spawnRadius()
-  for(;s<path.len;s+=28){
-   const q=path.atDistance(s)
-   if(distP(q,rig)<clear||through.some(d=>distP(d.car,q)<100)||
-      wave.some(o=>o!==e&&o.car&&distP(o.car,q)<100)||
-      lot.some(p=>p.occupied&&hit({...q,l:11,w:5.3},p)))continue
-   e.deadline=t+2.4+s/pace
-   break
-  }
-  if(s>=path.len)return null
- }
- const q=path.atDistance(s)
- return {...q,a:q.a+PI,color:e.color,alpha:1}
+ function release(first){
+  const count=first?(Math.random()<.5?2:3):Math.min(8-open.length,open.length<4?2:Math.random()<.76?1:2)
 
-}
-function advanceThrough(dt){
- const beyond=Math.hypot(W*.5,H*.57)/scale+85
- for(let i=through.length-1;i>=0;i--){
-  const d=through[i],p=d.car
-  if(!p.waiting&&distP(p,rig)>beyond){through.splice(i,1);continue}
-  const speed=Math.min(185/3.6,d.speed+dt*44),s=d.s+speed*dt
-  const q={...p,...d.path.atDistance(Math.min(d.path.len,s)),waiting:false}
-  if(s>d.path.len)Object.assign(q,move(q,q.a,s-d.path.len))
-  if(yieldsTo(q,p,playerBox())||through.some(o=>o!==d&&yieldsTo(q,p,o.car))||
-     wave.some(o=>o.car&&yieldsTo(q,p,o.car))||lot.some(b=>b.occupied&&hit(q,b))){
-   p.waiting=true;d.speed=0;continue
-  }
-  d.s=s;d.car=q;d.speed=speed
- }
-}
+  for(let i=0;i<count;i++){
+   const options=lot.filter(p=>p.occupied&&(p.road!==south||open.filter(o=>o.p.road===south).length<2)&&p.until<=elapsed&&distP(p,rig)>(first?120:90)*unitsPerMetre&&(!first||p.road!==south)&&
+    !drivers.some(d=>distP(d.car,p)<105)&&!walkers.some(w=>distP(w,p)<24)&&(!first||open.every(o=>distP(o.p,p)>250)))
+   let pool=options.filter(p=>!recent.includes(p.id))
+   if(!pool.length)pool=options
+   if(!pool.length)break
+   if(first&&!i){
+    const close=pool.filter(p=>distP(p,rig)<175*unitsPerMetre)
+    if(close.length)pool=close
 
-function parkingTraffic(dt){
- advanceThrough(dt)
- if(!wave.length&&elapsed>=nextWave){parkingWave();nextWave=elapsed+28}
- if(wave.length&&elapsed>=nextWave&&wave.filter(e=>e.phase!=='done').length<=1){
-  wave=wave.filter(e=>e.phase!=='done');parkingWave();nextWave=elapsed+28
+   }
+   const p=randomItem(pool)
+   departure(p)
+  }
  }
- for(const e of wave){
-  if(e.phase==='done'||(e.delay-=dt)>0)continue
-  const p=e.p
-  if(e.phase==='waiting'){p.occupied=false;e.phase='out';e.car={x:p.x,y:p.y,a:p.facing,l:11,w:5.3,color:p.color,alpha:1}}
-  let t=e.time+dt,car=null,phase=e.phase
-  if(t<6){
-   const u=t<2.4?t/2.4:1+(t-2.4)/3.6
-   car={...maneuver(e,u),color:p.color,alpha:1}
-   phase=t<2.4?'out':'free'
-  }else if(e.time<6){
-   if(e.car){followRoad(e);e.departed=through.at(-1)}
-   phase='free'
-  }else if(t<e.deadline){
-   const left=e.deadline-t
-   if(left>2.4||!e.car){
-    car=incoming(e,t)
-    if(!car)continue
-    phase='free'
+ const grid=new Map(),key=(x,y)=>Math.floor(x/80)*1000+Math.floor(y/80)
+ function nearPark(q){return grid.get(key(q.x,q.y))?.some(b=>b.occupied&&hit(q,b))}
+ function start(){
+  grid.clear()
+  drivers.length=walkers.length=open.length=serial=turnover=clock=honkAt=0
+  entry=2;next=randRange(2,4)
+  for(const p of lot){
+   p.occupied=true;p.color=randomItem(paints)
+   p.facing=p.a+(p.parallel&&sign(p.road)<0?PI:0)
+   p.until=Math.random()<.72?0:randRange(6,46)
+   // Neighbours can encroach from either end of a parallel space.
+   p.shift=p.parallel?randRange(-3.4,3.4):randRange(-1.5,1.5)
+   p.hl=p.parallel?17.8-Math.abs(p.shift):17.6;p.hw=p.parallel?9.2:10.4-Math.abs(p.shift)
+   const v=p.road.atDistance(p.s,p.side*(p.parallel?18:p.road===inner?37:36))
+   p.x=v.x+Math.cos(v.a)*p.shift;p.y=v.y+Math.sin(v.a)*p.shift
+  }
+  for(const p of lot)for(const x of [-38,38])for(const y of [-38,38]){
+   const k=key(p.x+x,p.y+y)
+   if(!grid.has(k))grid.set(k,new Set())
+   grid.get(k).add(p)
+  }
+  for(const [k,v] of grid)grid.set(k,[...v])
+  for(const [r,s] of [[west,685],[west,200],[ring,310],[ring,940],[inner,370],[east,260]])newDriver('seek',r,s+randRange(-50,50))
+  const taxi=newDriver('taxi',outer,480);taxi.stopAt=250
+  for(const [i,[r,s]] of zebras.entries()){
+   for(let j=0;j<2;j++){
+    const kind=j===0?'adult':i%3===0?'bike':'child'
+    const w={kind,r,s,side:j?1:-1,wait:randRange(5,32)+j*12,walk:0,l:kind==='bike'?4:2,w:1.9,color:randomItem(['#fd7255','#ffc547','#658aff','#64dfbc']),a:0}
+    walkers.push(w);placeWalker(w)
+   }
+  }
+ }
+ function placeWalker(w){
+  const off=w.r.width/2+6
+  const q=w.r.atDistance(w.s+(w.kind==='bike'?5:-3),w.side*(off-w.walk))
+  w.x=q.x;w.y=q.y;w.a=q.a-w.side*PI/2
+ }
+ function pedestrians(dt){
+  for(const w of walkers){
+   if(w.wait>0){
+    const prev={x:w.x,y:w.y,a:w.a};w.wait-=dt
+    const dir=w.kind==='bike'?1:-1
+    const q=w.r.atDistance(w.s+dir*(w.kind==='bike'?5:3)+Math.sin(w.wait*.43)*Math.min(13,w.wait*4),w.side*(w.r.width/2+6))
+    w.x=q.x;w.y=q.y;w.a=q.a+(Math.cos(w.wait*.43)>0?PI:0)
+    if(hit(w,playerBox())||drivers.some(d=>hit(w,d.car)))Object.assign(w,prev)
+    if(w.wait<=0&&(distP(w,rig)<60||drivers.some(d=>distP(w,d.car)<55)))w.wait=1
    }else{
-    car={...maneuver(e,left/2.4),color:e.color,alpha:1}
-    car.a+=p.parallel&&e.dir<0?0:PI
-    phase='in'
-   }
-  }else{
-   if(hit(p,playerBox())||through.some(d=>hit(p,d.car))||wave.some(o=>o!==e&&o.car&&hit(p,o.car)))continue
-   p.color=e.color;p.facing=p.a+(p.parallel&&e.dir<0?0:PI);p.occupied=true;misses++;notice=elapsed+1.6;e.phase='done';e.car=null;continue
-  }
-  if(car){
-   car.l=11;car.w=5.3
-   if(t<6)car.a+=t>=2.4?(e.dir<0?PI:0):p.facing-p.a
-   const previous=e.car
-   // Never create an approaching driver under the player.
-   if(!previous&&(distP(car,rig)<45||through.some(d=>distP(car,d.car)<55)))continue
-   const blocked=yieldsTo(car,previous,playerBox())||through.some(d=>yieldsTo(car,previous,d.car))||wave.some(other=>other!==e&&other.car&&yieldsTo(car,previous,other.car))
-   if(blocked){
-    if(previous){previous.waiting=true;previous.alpha=1}
-    continue
+    const before=w.walk
+    w.walk+=(w.retreat?-1:1)*dt*(w.kind==='bike'?30:w.kind==='child'?15:9)
+    if(w.walk<=0){w.walk=0;w.retreat=false;w.wait=3;placeWalker(w);continue}
+    placeWalker(w)
+    if(drivers.some(d=>hit(d.car,w))||hit(playerBox(),w)){w.walk=before;if(before<w.r.width/2+6)w.retreat=true;placeWalker(w);continue}
+    if(w.walk>=w.r.width+12){w.walk=0;w.side*=-1;w.wait=randRange(18,48)}
    }
   }
-  e.time=t;e.car=car;e.phase=phase
  }
- if(wave.length&&wave.every(e=>e.phase==='done')){wave=[];nextWave=elapsed+1.4+Math.random()*2.2}
-}
-function vacancies(){return wave.filter(e=>e.phase==='free'||e.phase==='in')}
+ function choose(d){
+  if(d.job!=='seek')return
+  const dir=direction(d.r)
+  if(d.r===ring&&d.s<exits[0]-90){
+   const targets=open.filter(o=>!o.owner&&(o.p.road===inner||o.p.road===outer)&&distP(o.p,d.car)<d.profile[2])
+   if(targets.length)d.branch=targets[0].p.road===outer?1:0
+  }
+  for(const o of open){
+   const p=o.p
+   if(p.road!==d.r||o.owner||d.seen.has(p.id))continue
+   const ds=(p.s-d.s)*dir
+   if(ds<24||ds>d.profile[2]||distP(p,rig)<25)continue
+   d.seen.add(p.id)
+   if(Math.random()>d.profile[4])continue
+   if(!d.target||ds<(d.target.p.s-d.s)*dir)d.target=o
+  }
+ }
+ function parkMotion(d,dt){
+  const p=d.p,dir=d.dir,leaving=d.job==='exit'
+  const duration=leaving?2.55:d.profile[3]
+  const f=Math.min(1,d.progress+dt/duration)
+  let u=leaving?f:1-f
+  if(!leaving&&d.profile===profiles[3])u=clamp(u+.095*Math.sin(f*PI*5),0,1)
+  const reverseOut=leaving&&!p.parallel&&Math.cos(d.startAngle-p.a)<0
+  const v=maneuver({p,dir:leaving&&!reverseOut?dir:-dir},u)
+  const delta=1-smoothP(u)
+  v.x+=(p.x-p.anchorX)*delta;v.y+=(p.y-p.anchorY)*delta
+  if(p.parallel){if(dir<0)v.a+=PI}
+  else if(!leaving)v.a+=PI
+  if(reverseOut)v.a+=PI
+  const q={...d.car,...v}
+  if(blocked(d,q)||nearPark(q))return false
+  d.car=q;d.progress=f
+  if(f===1){
+   if(leaving){
+    d.s=p.s+dir*(p.parallel?21:reverseOut?-17:17);d.p=null
+    const o=open.find(o=>o.p===p);o.phase='free';o.owner=null
+    if(drivers.filter(v=>v.job==='seek').length<6){d.job='seek';d.seen.add(p.id)}
+   }else{
+    p.occupied=true;p.color=q.color;p.facing=q.a;p.until=elapsed+randRange(10,55)
+    open.splice(open.indexOf(d.target),1);d.finished=true;misses++;notice=elapsed+1.5
+   }
+  }
+  return true
+ }
+ function cruise(d,dt){
+  if(d.stopUntil>elapsed)return true
+  if(d.target&&(!open.includes(d.target)||d.target.owner))d.target=null
+  if(d.job==='taxi'&&d.stopAt&&d.s<=d.stopAt){d.stopUntil=elapsed+randRange(10,30);d.stopAt=0;return true}
+  const dir=direction(d.r),p=d.target?.p
+  const goal=p?p.s-dir*(p.parallel?21:17):end(d)
+  const left=(goal-d.s)*dir
+  if(left<.01){
+   if(p){
+    if(distP(p,rig)<24){d.target=null;return true}
+    d.p=p;d.progress=0;d.dir=dir;d.target.phase='in';d.target.owner=d;d.speed=0
+   }else{
+    const r=nextRoad(d)
+    if(!r){d.finished=true;return true}
+    d.r=r;d.s=r===motorway?nearest(motorway,d.car):direction(r)>0?0:r.len;d.seen.clear()
+    if(r===west)d.branch=Math.random()<.42?1:0
+   }
+   return true
+  }
+  const speed=Math.min(d.job==='exit'?52:d.profile[1],d.speed+dt*34,Math.max(16,Math.sqrt(150*left)))
+  const s=d.s+dir*Math.min(left,speed*dt),v=pointOn(d.r,s)
+  const q={...d.car,...v,a:d.car.a+clamp(wrap(v.a-d.car.a),-dt*4,dt*4)}
+  if(distP(q,d.car)>1.5){
+   const k=Math.min(1,speed*dt/distP(q,d.car));q.x=d.car.x+(q.x-d.car.x)*k;q.y=d.car.y+(q.y-d.car.y)*k
+  }
+  const ahead=move(q,v.a,Math.min(12,4+speed*.15))
+  const probe={...q,...ahead}
+  if(drivers.some(o=>o!==d&&o.p&&o.r===d.r&&o.job==='exit'&&(o.p.s-d.s)*dir>=0&&Math.abs(o.p.s-d.s)<53))return false
+  if(walkers.some(w=>w.r===d.r&&w.walk>0&&(w.s-d.s)*dir>16&&(w.s-d.s)*dir<29))return false
+  if(blocked(d,q)||hit(probe,playerBox())||drivers.some(o=>o!==d&&hit(probe,o.car))||walkers.some(w=>hit(probe,w))||nearPark(q))return false
+  if(distP(q,v)<1.5)d.s=s
+  d.car=q;d.speed=speed
+  return true
+ }
+ function update(dt){
+  pedestrians(dt)
+  if(elapsed>=next){release(!turnover++);next=elapsed+randRange(5,11)}
+  if(elapsed>=entry){
+   entry=elapsed+2
+   const q=brick.atDistance(junction-1250)
+   if(!drivers.some(d=>d.r===brick||d.r===south)&&distP(q,rig)>Math.hypot(W/2,H*.57)/scale+90&&!drivers.some(d=>distP(d.car,q)<100)){
+    if(drivers.filter(d=>d.job==='seek').length<6)newDriver('seek',brick,junction-1250)
+    else if(!drivers.some(d=>d.job==='taxi')){
+     const d=newDriver('taxi',brick,junction-1250);d.stopAt=randRange(220,430)
+    }
+   }
+  }
+  clock-=dt
+  const think=clock<=0;if(think)clock=.18
+  for(const d of drivers){
+   if(d.job==='taxi'&&d.stopUntil&&elapsed>d.stopUntil){d.job='exit';d.stopUntil=0}
+   if(think&&!d.p)choose(d)
+   const ok=d.p?parkMotion(d,dt):cruise(d,dt)
+   if(ok){d.waiting=0;d.beeped=false}
+   else{
+    d.speed=0;d.waiting+=dt
+    if(d.waiting>d.horn&&!d.beeped&&elapsed>honkAt&&distP(d.car,rig)<68){sound.fx('other');d.beeped=true;honkAt=elapsed+4}
+   }
+  }
+  for(let i=drivers.length-1;i>=0;i--)if(drivers[i].finished)drivers.splice(i,1)
+ }
+ function draw(range){
+  for(const d of drivers){
+   const p=d.car
+   if(distP(p,rig)>range)continue
+   compact(p,p.color)
+   at(p.x,p.y,p.a,()=>{
+    if(d.waiting||d.stopUntil>elapsed)for(const y of [-4,3])rect(-11,y,2,2,'#ff2920')
+    if(d.job==='taxi'){
+     rect(-4,-3,7,6,'#fff4cc')
+     for(let i=0;i<3;i++)rect(-3+i*2,-2+2*(i%2),2,2,ink)
+     if(d.stopUntil>elapsed&&elapsed%1<.5)for(let x of [-11,9])for(let y of [-5,3])rect(x,y,2,2,'#ff9d00')
+    }else if(d.job==='seek')line([7,-3,10,0,7,3],'#ff8047',1.8)
+   })
+  }
+  for(const w of walkers)if(distP(w,rig)<range)at(w.x,w.y,w.a,()=>{
+   const k=w.kind==='child'?.77:1;g.scale(k,k)
+   oval(1,1,3,2.7,'#17233266')
+   if(w.kind==='bike'){
+    line([-5,0,5,0],ink,2);line([3,-2,3,2],ink,1);rect(-5,-2,4,4,'#ffd447')
+   }else for(const t of [-1,1])rect(t*Math.sin(elapsed*10),t-1,1.6,1.4,ink)
+   oval(0,0,1.8,2.6,w.color);oval(.45,0,1.55,1.55,'#55382c');oval(.85,0,1.2,1.15,w.kind==='bike'?'#ffda33':'#ffcd94')
+  })
+ }
+ return {drivers,walkers,open,start,update,draw}
+})()
+
+function vacancies(){return yard.open.filter(o=>o.phase!=='out')}
+function closeDriver(e){return e&&(e.owner||yard.drivers.some(d=>d.target===e&&distP(d.car,e.p)<135))}
 function nearestP(){
  let target=null
  for(const e of vacancies())if(!target||distP(e.p,rig)<distP(target.p,rig))target=e
@@ -2221,26 +2322,29 @@ function nearestP(){
 }
 function parkedOK(p){
  const dx=rig.x-p.x,dy=rig.y-p.y,c=Math.cos(p.a),s=Math.sin(p.a)
- return Math.abs(dx*c+dy*s)<6&&Math.abs(dy*c-dx*s)<4.2&&Math.abs(Math.sin(rig.a-p.a))<.29
+ const f=fleet[ride],a=Math.abs(Math.sin(rig.a-p.a)),b=Math.abs(Math.cos(rig.a-p.a))
+ return a<.31&&Math.abs(dx*c+dy*s)+f.l*b+f.w*a<p.hl&&Math.abs(dy*c-dx*s)+f.w*b+f.l*a<p.hw
 }
 function driveParking(dt){
  elapsed+=dt
- parkingTraffic(dt)
+ yard.update(dt)
  const steer=Number(held('right'))-Number(held('left')),gas=held('gas'),back=held('back')
- const target=held('stop')?0:gas?85:back?-24:0
- const rate=held('stop')?220:rig.v*target<0?125:target===0?52:back?22:33
+ const f=fleet[ride],target=held('stop')?0:gas?Math.min(f.max*unitsPerMetre/3.6,110):back?-24:0
+ const rate=held('stop')?f.brake*1.7:rig.v*target<0?f.brake:target===0?f.drag:back?22:f.accel*.8
  rig.v+=clamp(target-rig.v,-rate*dt,rate*dt)
  // Gentle turn-in, quick release and tight turns at parking speed.
  const slew=!steer?7:steer*rig.wheel<0?6:3.2
  rig.wheel+=clamp(steer-rig.wheel,-dt*slew,dt*slew)
  const speed=Math.abs(rig.v),wheel=rig.wheel*(.55+.45*Math.abs(rig.wheel))
- const ds=rig.v*dt,da=ds*wheel*.073/(1+(speed/34)**1.7)
- const q={...move(rig,rig.a+da/2,ds),a:rig.a+da,l:10.8,w:5.2}
+ const ds=rig.v*dt,da=ds*wheel*f.turn/(1+(speed/34)**1.7)
+ const q={...move(rig,rig.a+da/2,ds),a:rig.a+da,l:f.l,w:f.w}
  const onRoad=nearAsphalt(q.x,q.y,-2)||lot.some(p=>Math.abs(q.x-p.x)<20&&Math.abs(q.y-p.y)<20&&hit(q,p))
- const accident=lot.find(p=>p.occupied&&hit(q,p))||wave.find(e=>e.car&&hit(q,e.car))?.car||through.find(d=>hit(q,d.car))?.car||districtParking.find(p=>hit(q,p))
+ const person=yard.walkers.find(w=>hit(q,w))
+ const accident=person||lot.find(p=>p.occupied&&hit(q,p))||yard.drivers.find(d=>hit(q,d.car))?.car||districtParking.find(p=>hit(q,p))
  if(accident){
+  sound.fx('hit',Math.abs(rig.v))
   state='crash';rig.v=0;hold=0;crash={b:accident}
-  modal('ПАРКОВКА  /  ДТП','Заезд проигран','Вы задели '+(accident.occupied||districtParking.includes(accident)?'припаркованную машину.':'другую машину.')+' Время поиска — '+duration(elapsed)+'.','Начать заново')
+  modal('ПАРКОВКА  /  ДТП','Заезд проигран',person?'Наезд на '+(person.kind==='bike'?'велосипедиста.':'пешехода.'):'Вы задели '+(accident.occupied||districtParking.includes(accident)?'припаркованную машину.':'другую машину.')+' Время поиска — '+duration(elapsed)+'.','Начать заново')
   $('again').hidden=true
   return
  }
@@ -2270,18 +2374,14 @@ function compact(p,color,alpha=1){
 function drawParking(range){
  for(const p of lot)if(p.occupied&&Math.abs(p.x-cx)<range&&Math.abs(p.y-cy)<range)compact(p,p.color)
  for(const e of vacancies()){
-  const p=e.p,c=e.phase==='in'?'#ff9557':'#5affc1'
+  const p=e.p,c=closeDriver(e)?'#ff9557':'#5affc1'
   at(p.x,p.y,p.a,()=>{
-   rect(-16,-8,32,16,c+'66');g.strokeStyle=c;g.lineWidth=1.4;g.strokeRect(-16,-8,32,16)
+   rect(-p.hl,-p.hw,2*p.hl,2*p.hw,c+'66');if(!p.parallel){g.strokeStyle=c;g.lineWidth=1.4;g.strokeRect(-p.hl,-p.hw,2*p.hl,2*p.hw)}
    g.rotate(-p.a+camera+PI/2);g.fillStyle=dark;g.font='bold 11px Arial';g.textAlign='center';g.fillText('P',0,4)
   })
  }
- for(const e of [...wave,...through])if(e.car){
-  const p=e.car;compact(p,p.color,p.alpha)
-  if(p.waiting)at(p.x,p.y,p.a,()=>{for(const y of [-4,3])rect(-11,y,2,2,'#ff2920')})
-  if(e.time>6)at(p.x,p.y,p.a,()=>{line([8,-4,11,0,8,4],'#ff7839',2)})
- }
- compact(rig,'#ffda27')
+ yard.draw(range)
+ drawRide(rig,ride)
  at(rig.x,rig.y,rig.a,()=>{
   poly([16,0,12,-3,12,3],dark);poly([15,0,12.5,-2,12.5,2],sun)
   if(hold>0){g.beginPath();g.arc(0,0,14,0,PI*2*hold/.75);g.strokeStyle='#47ffc0';g.lineWidth=2;g.stroke()}
@@ -2289,21 +2389,21 @@ function drawParking(range){
 }
 function parkingHUD(refresh){
  const e=nearestP(),p=e?.p
- const remaining=e?Math.ceil(e.deadline-e.time):0
+ const danger=closeDriver(e)
  setHUD('section',e?'Свободно · '+vacancies().length:'Все места заняты')
- setHUD('distance',e?Math.round(distP(p,rig)/5.5)+' м · '+remaining+' с':'Поиск…')
- $('fill').style.transform='scaleX('+(e?clamp((e.deadline-e.time)/(e.deadline-2.4),0,1):0)+')'
- $('fill').style.background=e&&remaining<=6?'#ff9455':'#53ebbc'
+ setHUD('distance',e?Math.round(distP(p,rig)/5.5)+' м':'Поиск…')
+ $('fill').style.transform='scaleX('+clamp(hold/.75,0,1)+')'
+ $('fill').style.background='#53ebbc'
  const a=p?Math.atan2(p.y-rig.y,p.x-rig.x)-camera:0
  setHUD('arrow',p?'↑':'P');$('arrow').style.transform='rotate('+a+'rad)'
- setHUD('note',hold?'Стойте…':p?(distP(p,rig)<25?(parkedOK(p)?'Остановитесь':'Выровняйте авто'):remaining<=6?'Соперник рядом':'К свободному месту'):elapsed<notice?'Место заняли':wave.length?'Машины выезжают':'Ждите выезда')
+ setHUD('note',hold?'Стойте…':p?(distP(p,rig)<25?(parkedOK(p)?'Остановитесь':'Выровняйте авто'):danger?'Соперник рядом':'К свободному месту'):elapsed<notice?'Место заняли':yard.open.length?'Машины выезжают':'Ждите выезда')
  if(!refresh)return
  const old=g;g=mini;g.clearRect(0,0,296,368);g.drawImage(radarBase(false),0,0)
  g.save();g.translate(148,185);g.scale(.163,.163);g.translate(-880,-970)
  for(const event of vacancies()){
   const b=event.p
-  if(b===p)line([rig.x,rig.y,b.x,b.y],'#95f8d1',10,[15,17])
-  oval(b.x,b.y,62,62,dark);oval(b.x,b.y,47,47,event.deadline-event.time<6?'#ff8955':'#53ffbf')
+
+  oval(b.x,b.y,62,62,dark);oval(b.x,b.y,47,47,closeDriver(event)?'#ff8955':'#53ffbf')
  }
  at(rig.x,rig.y,rig.a,()=>{oval(0,0,54,54,dark);poly([53,0,-40,-38,-21,0,-40,38],sun)})
  g.restore();g=old
@@ -2387,6 +2487,7 @@ plan.onpointermove=e=>{
 }
 addEventListener('resize',()=>{if(!atlas.hidden)fitPlan()})
 
+$('horn').onclick=()=>sound.fx('horn')
 function zoom(){detail=(detail+1)%3;size()}
 $('zoom').onclick=zoom;$('pause').onclick=pause;$('restart').onclick=reset;$('start').onclick=begin
 $('menuLink').onclick=menu;$('resume').onclick=resume;$('again').onclick=reset
@@ -2395,13 +2496,16 @@ addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey)return
  if(!$('fleet').hidden){
   if(e.code==='Escape')$('fleetBack').onclick()
-  if(!e.repeat&&/^Digit[1-4]$/.test(e.code))$('ride'+(Number(e.code.at(-1))-1)).onclick()
+  if(!e.repeat&&/^Digit[1-4]$/.test(e.code)){const b=$('ride'+(Number(e.code.at(-1))-(choosing===4?0:1)));if(b&&!b.hidden)b.onclick()}
   return
  }
  if(!atlas.hidden){if(e.code==='Escape')$('closePlan').onclick();return}
  if(state==='menu'){
-   if(!e.repeat&&/^Digit[1-5]$/.test(e.code))selectMode(Number(e.code.at(-1))-1)
-   else if(e.code==='Enter'&&!e.repeat&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();selectMode(testerBuild?mode:progress.open)}
+   const layer=!$('difficulty').hidden
+   if(e.code==='Escape'&&layer)$('goBack').onclick()
+   if(!e.repeat&&/^Digit[1-3]$/.test(e.code)){
+    const n=Number(e.code.at(-1))-1;$(layer?'m'+n:['m4','challenge','m3'][n]).onclick()
+   }else if(e.code==='Enter'&&!e.repeat&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();$(layer?'m0':'m4').onclick()}
    return
  }
  if(e.code==='Enter'&&document.activeElement===$('sound'))return
@@ -2412,6 +2516,7 @@ addEventListener('keydown',e=>{
  if(e.repeat)return
  if(e.code==='Escape'||e.code==='KeyP')pause()
  if(e.code==='KeyR')reset()
+ if(e.code==='KeyH')sound.fx('horn')
  if(e.code==='KeyZ')zoom()
  if(e.code==='Enter'){if(state==='ready')begin();else if(state!=='play')resume()}
  if(k&&(state==='play'||state==='ready')){
