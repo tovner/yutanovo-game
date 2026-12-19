@@ -132,6 +132,18 @@ p{font-size:15px;line-height:1.5;color:#dbe5e7;margin:12px 0 19px}
 #m4:not(.next) em{color:#74ffcb}
 @media(min-width:801px) and (max-height:850px){.choice{padding-block:11px;margin-bottom:10px}#select{padding-block:12px}#rule{margin-top:12px}}
 @media(max-width:550px){#stats h1{font-size:15px}#stats .small{font-size:10px}#steps i{width:15px}}
+#fleet{position:fixed;inset:0;background:#0a1e2dc9;display:grid;place-items:safe center;overflow:auto;padding:14px;z-index:8}
+#fleet,#fleet *{touch-action:pan-y}
+#fleet>.panel{background:#122735;width:min(640px,100%);padding:clamp(14px,3vw,26px)}
+#fleetBack{float:right;min-height:32px;border-radius:9px;font-size:13px}
+#fleet small{display:block;color:#72dfc0;letter-spacing:.13em;font-size:11px;padding:8px 0}
+#fleet h2{font-size:clamp(20px,4vw,30px);margin:8px 0 20px}
+#rides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#rides button{display:flex;flex-direction:column;background:#233e50;gap:6px;padding:12px 5px}
+#rides button:hover,#rides button:focus-visible{border-color:#ffda4e;background:#305061}
+#rides canvas{width:90%;max-width:220px;height:auto}
+#rides span{color:#bcd4e2;font-size:12px}#rides b{color:#ffda4e}
+@media(max-height:480px){#rides canvas{max-width:124px}#rides button{padding:5px}#fleet h2{margin:3px 0 9px}}
 </style></head>
 <body>
 <canvas id="scene" aria-label="Ютаново. Проедьте по часовой стрелке и вернитесь к старту, не задев машины."></canvas>
@@ -165,7 +177,10 @@ p{font-size:15px;line-height:1.5;color:#dbe5e7;margin:12px 0 19px}
 </div>
 <p id="rule"></p>
 </div>
-</section><section id="atlas" hidden aria-label="Обзор карты">
+</section><section id="fleet" hidden aria-label="Выбор автомобиля"><div class="panel">
+<button id="fleetBack">‹ В меню</button><small>СВОБОДНАЯ ПОЕЗДКА</small>
+<h2>Выберите автомобиль</h2><div id="rides"><button id="ride0"><canvas width="360" height="112" id="pic0"></canvas><b id="carName0"></b><span id="carSpec0"></span></button><button id="ride1"><canvas width="360" height="112" id="pic1"></canvas><b id="carName1"></b><span id="carSpec1"></span></button><button id="ride2"><canvas width="360" height="112" id="pic2"></canvas><b id="carName2"></b><span id="carSpec2"></span></button><button id="ride3"><canvas width="360" height="112" id="pic3"></canvas><b id="carName3"></b><span id="carSpec3"></span></button></div></div></section>
+<section id="atlas" hidden aria-label="Обзор карты">
 <canvas id="plan" aria-label="Карта ЖК Ютаново"></canvas>
 <div class="atlasTop"><button id="closePlan">‹ Меню</button><select id="layout" aria-label="Расстановка машин"><option>Лёгкий</option><option selected>Средний</option><option>Хардкор</option><option>Свободный</option></select><button id="homePlan">Весь ЖК</button></div>
 <div class="atlasZoom"><button id="plusPlan" aria-label="Приблизить">+</button><button id="minusPlan" aria-label="Отдалить">−</button></div>
@@ -1157,7 +1172,7 @@ const flows=[
  [movingLane(highwayAxis.slice().reverse(),36),.049,540]
 ]
 function drawTraffic(t,scale){
- const halfW=W/(2*scale)+22,halfH=H/(2*scale)+22
+ const halfW=Math.hypot(W*.5,H*.57)/scale+24,halfH=halfW
  for(const [index,[path,speed,spacing]] of flows.entries()){
    const count=Math.round(path.len/spacing)
    for(let i=0;i<count;i++){
@@ -1246,11 +1261,12 @@ function pose(){
 }
 function move(p,a,d){return {x:p.x+d*Math.cos(a),y:p.y+d*Math.sin(a)}}
 function bodies(p){
+ if(mode===3&&ride)return [{x:p.x,y:p.y,a:p.a,l:fleet[ride].l,w:fleet[ride].w}]
  return [{...move(p,p.a,12),a:p.a,l:11,w:6.7},{...move(p,p.b,-24),a:p.b,l:29,w:6.7}]
 }
 function collision(p){
  for(let [i,body] of bodies(p).entries()){
-   for(let b of fixed)if(hit(body,b))return {body,b,label:(i?'Полуприцеп':'Тягач')+' · '+b.kind.toLowerCase()}
+   for(let b of fixed)if(hit(body,b))return {body,b,label:(mode===3&&ride?fleet[ride].name:i?'Полуприцеп':'Тягач')+' · '+b.kind.toLowerCase()}
    if(mode===3){
      const u=Math.abs(Math.cos(body.a)),v=Math.abs(Math.sin(body.a))
      const x=body.l*u+body.w*v,y=body.l*v+body.w*u
@@ -1435,8 +1451,8 @@ const sound=(()=>{
   const ratio=rig.v<0?62:[117,62,40,28,21,17][gear]
   const rpm=Math.min(1320,Math.max(595,speed*ratio)+throttle*109)
   adjust(motor.speed,rpm/600+.007*Math.sin(5.1*t),t,.18)
-  adjust(motor.volume,mode===4?.055+.04*throttle:.188+.122*throttle+.02*load,t,.09)
-  adjust(rumble.volume,mode===4?.015:.072+.145*throttle+.045*load,t,.16)
+  adjust(motor.volume,(mode===4||mode===3&&ride)?.055+.04*throttle:.188+.122*throttle+.02*load,t,.09)
+  adjust(rumble.volume,(mode===4||mode===3&&ride)?.015:.072+.145*throttle+.045*load,t,.16)
   adjust(tyres.volume,.103*load**.85,t,.14)
   adjust(tyres.speed,.7+.5*load,t,.2)
   const dist=Math.min(Math.abs(rig.x-1560),Math.abs(rig.y-1960-(rig.x-608)*.49),Math.abs(rig.y+650))
@@ -1572,7 +1588,7 @@ function drawCity(){
  g.restore();g=prev;seed=oldSeed
 }
 const modes=['Лёгкий','Средний','Хардкор','Свободный','Парковка']
-const descriptions=['Больше места для поворотов','Исходная расстановка машин','Тесные углы и манёвры задним ходом','Весь район без ограничений по маршруту','Займите место раньше соперников']
+const descriptions=['Больше места для поворотов','Исходная расстановка машин','Тесные углы и манёвры задним ходом','Выбор автомобиля и весь район','Займите место раньше соперников']
 const testerBuild=true
 const saveKey='yu-map2-modes-v1'
 let progress={open:0,times:[0,0,0]},persistent=true,travelled=0
@@ -1594,11 +1610,64 @@ function saveProgress(){
 function available(index){
  return Number.isInteger(index)&&index>=0&&index<modes.length&&(testerBuild||index<=progress.open)
 }
-function selectMode(index){
+const fleet=[
+ {name:'Фура',max:70},
+ {name:'Хэтчбек',max:95,l:10.9,w:5.3,color:'#42dac5',accel:44,turn:.074},
+ {name:'Кроссовер',max:110,l:14.4,w:6.7,color:'#e7f1fb',accel:38,turn:.056},
+ {name:'Спорткар',max:150,l:12.6,w:5.9,color:'#ff5343',accel:69,turn:.063}
+]
+let ride=0
+function drawRide(p,i){
+ const f=fleet[i]
+ at(p.x,p.y,p.a,()=>{
+  g.scale(f.l/14,f.w/7)
+  car(0,0,0,f.color)
+  if(i===2){
+   rect(-7,-4,10,8,'#304352');rect(-6,-3,8,6,'#507185')
+   for(const y of [-5,4])rect(-9,y,14,1,'#192c3c')
+  }
+  if(i===3){
+   for(const y of [-2,1])for(const [x,w] of [[-12,3],[-5,8],[7,6]])rect(x,y,w,1.2,'#fff3dc')
+   rect(-12,-6,2,12,'#202938')
+  }
+  if(held('back')||held('stop'))for(const y of [-5,3])rect(-13,y,2,2,'#ff2222')
+ })
+}
+function showFleet(){
+ const old=g
+ $('fleet').hidden=false;$('garage').inert=true
+ fleet.forEach((f,i)=>{
+  $('carName'+i).textContent=f.name
+  $('carSpec'+i).textContent=(i+1)+'  ·  '+f.max+' км/ч'
+  g=$('pic'+i).getContext('2d')
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,360,112)
+  if(i){g.setTransform(7,0,0,7,180,54);drawRide({x:0,y:0,a:0},i)}
+  else{g.setTransform(4.2,0,0,4.2,245,53);truck({x:0,y:0,a:0,b:0})}
+  $('ride'+i).onclick=()=>{ride=i;$('garage').inert=false;selectMode(3,true)}
+ })
+ g=old;$('ride'+ride).focus()
+}
+$('fleetBack').onclick=()=>{$('fleet').hidden=true;$('garage').inert=false;$('m3').focus()}
+function driveRide(dt,steer){
+ const f=fleet[ride]
+ const goal=held('stop')?0:held('gas')?f.max*unitsPerMetre/3.6:held('back')?-29:0
+ const rate=held('stop')?228:goal*rig.v<0?150:goal<0?25:goal?f.accel:37
+ rig.v+=clamp(goal-rig.v,-dt*rate,dt*rate)
+ const k=steer?3.5:7
+ rig.wheel+=clamp(steer-rig.wheel,-dt*k,dt*k)
+ const ds=rig.v*dt,da=ds*rig.wheel*(.55+.45*Math.abs(rig.wheel))*f.turn/(1+(Math.abs(rig.v)/40)**1.8)
+ const mid=rig.a+da/2
+ rig.x+=ds*Math.cos(mid);rig.y+=ds*Math.sin(mid)
+ rig.a+=da;rig.b=rig.a
+}
+
+function selectMode(index,chosen=false){
+ if(index===3&&!chosen){if(state!=='menu')menu();showFleet();return}
+ $('fleet').hidden=true
  if(!available(index))return
  configure(index)
  best=progress.times[mode]||0
- $('modeTitle').textContent=modes[mode];$('fill').style.background='';$('arrow').style.transform='';$('hint').style.background=''
+ $('modeTitle').textContent=mode===3?fleet[ride].name:modes[mode];$('fill').style.background='';$('arrow').style.transform='';$('hint').style.background=''
  $('garage').hidden=true;$('ui').hidden=false
  $('mini').setAttribute('aria-label',mode===4?'Поиск места':mode===3?'Карта района':'Схема круга')
  $('scene').setAttribute('aria-label',mode===4?'Припаркуйтесь на свободном месте':mode===3?'Свободная поездка по району':'Круг по часовой стрелке без касаний')
@@ -1801,7 +1870,8 @@ function render(t){
    ctx.strokeRect(limits[0]+2,limits[1]+2,map.width-4,map.height-4)
    ctx.setLineDash([])
  }
- if(mode!==4)truck(rig)
+ if(mode===3&&ride)drawRide(rig,ride)
+ else if(mode!==4)truck(rig)
  if(crash){
   const p=crash.b??crash.body
   if(p)at(p.x,p.y,p.a,()=>{g.strokeStyle='#ff493d';g.lineWidth=2;g.strokeRect(-p.l-1,-p.w-1,2*p.l+2,2*p.w+2)})
@@ -1816,7 +1886,7 @@ function clearKeys(){
 function reset(){
  if(state==='menu')return
  sound.quiet()
- travelled=0;radarMode=-1
+ travelled=0;radarMode=-1;parkingPan=0
  clearKeys();historyLog=[];practice=false;rig=pose();camera=rig.a;elapsed=0;crash=null
  state='ready';$('intro').hidden=false;$('shade').hidden=true
  if(mode===4){startParking();begin()}
@@ -1855,7 +1925,7 @@ function resume(){
    practice=mode!==3
    const snap=historyLog.slice().reverse().find(h=>mode===3?Math.hypot(h.x-rig.x,h.y-rig.y)>62:h.s<rig.s-115)??historyLog[0]??pose()
    if(mode===3)travelled=snap.travelled||0
-   rig={...snap,v:0,wheel:0};camera=rig.a;crash=null;historyLog=[];state='play'
+   rig={...snap,v:0,wheel:0};camera=rig.a;parkingPan=0;crash=null;historyLog=[];state='play'
  }else if(state==='paused')state=resumeState
  $('shade').hidden=true;sound.play();last=performance.now()
 }
@@ -1883,9 +1953,11 @@ function update(dt){
   historyLog.push({...rig,travelled});if(historyLog.length>40)historyLog.shift()
  }
  const steer=Number(held('right'))-Number(held('left'))
- step(rig,dt,steer,held('gas'),held('back'),held('stop'))
+ if(mode===3&&ride)driveRide(dt,steer)
+ else step(rig,dt,steer,held('gas'),held('back'),held('stop'))
  if(mode===3)travelled+=Math.abs(rig.v)*dt
- camera+=wrap(rig.a-camera)*(1-Math.exp(-dt*5.8))
+ if(mode===3&&ride)followParkingCamera(dt)
+ else camera+=wrap(rig.a-camera)*(1-Math.exp(-dt*5.8))
  crash=collision(rig)
  if(crash){
    state='crash'
@@ -2025,9 +2097,9 @@ function continueRoad(r,dir){
  if(r===south)return dir<0?[west,west.len,-1]:[brick,toStreet,-1]
  return null
 }
-function followRoad(e){
- let r=e.p.road,dir=e.dir,s=e.p.s+dir*((e.p.parallel?21:17)+185)
- const pts=[[e.car.x,e.car.y]]
+function roadPath(e,extra,origin){
+ let r=e.p.road,dir=e.dir,s=e.p.s+dir*((e.p.parallel?21:17)+extra)
+ const pts=[[origin.x,origin.y]]
  // Connect the road centrelines and round the corners at junctions.
  for(let j=0;j<7;j++){
   const end=dir>0?r.len:0
@@ -2042,7 +2114,39 @@ function followRoad(e){
   const prev=pts.slice()
   for(let j=1;j<pts.length-1;j++)pts[j]=[0,1].map(k=>(prev[j-1][k]+2*prev[j][k]+prev[j+1][k])/4)
  }
- through.push({car:e.car,path:routeLine('departing',1,...pts),s:0,speed:185/3.6})
+ return routeLine('traffic',1,...pts)
+}
+function followRoad(e){
+ through.push({car:e.car,path:roadPath(e,185,e.car),s:0,speed:185/3.6})
+}
+// Cover all camera rotations, with extra braking room beyond the frame.
+function spawnRadius(){
+ return Math.hypot(W*.5,H*.57)/scale+100
+}
+function incoming(e,t){
+ const pace=185/3.6
+ if(!e.approach){
+  // Approach from the other side when the departing car is still on this road.
+  if(through.includes(e.departed))e.dir*=-1
+  e.approach=roadPath(e,0,maneuver(e,1))
+ }
+ const path=e.approach
+ let s=Math.max(0,(e.deadline-t-2.4)*pace)
+ if(!e.car){
+  const clear=spawnRadius()
+  for(;s<path.len;s+=28){
+   const q=path.atDistance(s)
+   if(distP(q,rig)<clear||through.some(d=>distP(d.car,q)<100)||
+      wave.some(o=>o!==e&&o.car&&distP(o.car,q)<100)||
+      lot.some(p=>p.occupied&&hit({...q,l:11,w:5.3},p)))continue
+   e.deadline=t+2.4+s/pace
+   break
+  }
+  if(s>=path.len)return null
+ }
+ const q=path.atDistance(s)
+ return {...q,a:q.a+PI,color:e.color,alpha:1}
+
 }
 function advanceThrough(dt){
  const beyond=Math.hypot(W*.5,H*.57)/scale+85
@@ -2075,22 +2179,27 @@ function parkingTraffic(dt){
    const u=t<2.4?t/2.4:1+(t-2.4)/3.6
    car={...maneuver(e,u),color:p.color,alpha:1}
    phase=t<2.4?'out':'free'
-  }else if(t<e.deadline-6){
-   if(e.car)followRoad(e)
+  }else if(e.time<6){
+   if(e.car){followRoad(e);e.departed=through.at(-1)}
    phase='free'
-  }
-  else if(t<e.deadline){
+  }else if(t<e.deadline){
    const left=e.deadline-t
-   car={...maneuver(e,left<2.4?left/2.4:1+(left-2.4)/3.6),color:e.color,alpha:1}
-   phase=left>2.4?'free':'in'
+   if(left>2.4||!e.car){
+    car=incoming(e,t)
+    if(!car)continue
+    phase='free'
+   }else{
+    car={...maneuver(e,left/2.4),color:e.color,alpha:1}
+    car.a+=p.parallel&&e.dir<0?0:PI
+    phase='in'
+   }
   }else{
    if(hit(p,playerBox())||through.some(d=>hit(p,d.car))||wave.some(o=>o!==e&&o.car&&hit(p,o.car)))continue
    p.color=e.color;p.facing=p.a+(p.parallel&&e.dir<0?0:PI);p.occupied=true;misses++;notice=elapsed+1.6;e.phase='done';e.car=null;continue
   }
   if(car){
    car.l=11;car.w=5.3
-   if(t<6)car.a+=t>=2.4?(e.dir<0?PI:0):p.facing-p.a;else if(p.parallel&&e.dir<0)car.a+=PI
-   if(t>e.deadline-6)car.a+=PI
+   if(t<6)car.a+=t>=2.4?(e.dir<0?PI:0):p.facing-p.a
    const previous=e.car
    // Never create an approaching driver under the player.
    if(!previous&&(distP(car,rig)<45||through.some(d=>distP(car,d.car)<55)))continue
@@ -2284,6 +2393,11 @@ $('menuLink').onclick=menu;$('resume').onclick=resume;$('again').onclick=reset
 const bindings={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'gas',KeyW:'gas',ArrowDown:'back',KeyS:'back',Space:'stop'}
 addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey)return
+ if(!$('fleet').hidden){
+  if(e.code==='Escape')$('fleetBack').onclick()
+  if(!e.repeat&&/^Digit[1-4]$/.test(e.code))$('ride'+(Number(e.code.at(-1))-1)).onclick()
+  return
+ }
  if(!atlas.hidden){if(e.code==='Escape')$('closePlan').onclick();return}
  if(state==='menu'){
    if(!e.repeat&&/^Digit[1-5]$/.test(e.code))selectMode(Number(e.code.at(-1))-1)
