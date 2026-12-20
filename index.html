@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Ютаново 3.2 • Эвакуатор</title>
+<title>Ютаново 3.3 • Эвакуатор</title>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
 :root{color:#fffdf1;--sun:#ffda4e;--pad:clamp(12px,2.4vmin,26px);--bg:#122431f5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
@@ -182,9 +182,9 @@ p{font-size:15px;line-height:1.5;color:#dbe5e7;margin:12px 0 19px}
 </div>
 <section id="garage" aria-label="Главное меню">
 <div id="art"><button id="openPlan"><svg viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17"/></svg>Карта ЖК</button><button id="menuSound" aria-label="Звук"></button><canvas id="skyline" aria-hidden="true"></canvas>
-<div id="wordmark"><strong>ЮТАНОВО</strong><span>ДВОР • МОСКВА • 3.2</span></div></div>
+<div id="wordmark"><strong>ЮТАНОВО</strong><span>ДВОР • МОСКВА • 3.3</span></div></div>
 <div id="select">
-<header><span>ЮТАНОВО 3.2</span><span class="live">● ЖИВОЙ ДВОР</span></header>
+<header><span>ЮТАНОВО 3.3</span><span class="live">● ЖИВОЙ ДВОР</span></header>
 <div id="home">
 <h2>Куда едем?</h2>
 <button class="choice next" id="m4"><em> P </em><span><b>Найти парковку</b><small>Успейте занять место раньше соседей</small></span><strong>→</strong></button>
@@ -431,7 +431,7 @@ const cityRoads=[gas,brick,proj]
 function drive(...ps){cityRoads.push(routeLine('service',1,...ps))}
 // North of Gazoprovod and the station
 drive([-43,-710],[-49,-975],[860,-926],[845,-659])
-drive([1610,-616],[1770,-607],[1770,-71])
+drive([1610,-616],[1770,-607],[1770,-419])
 drive([1093,-645],[1067,-195],[1583,-167])
 drive([1417,-627],[1350,-179])
 // Western industrial blocks
@@ -1250,11 +1250,12 @@ const layouts=[lightParking,standardParking,hardcoreParking,lightParking]
 const structures=blocks.map(b=>({...b,a:b.rot,l:b.w/2,w:b.d/2,kind:'Здание'}))
 const bins=wasteSites.map(p=>({...p,l:34,w:20,kind:'Контейнеры'}))
 let mode=0,parked,fixed
+const depotWalls=[[1672,-334,9,13],[1668,-354.5,2,37.5],[1668,-222.5,2,36.5],[1814,-289,2,103],[1741,-392,73,2],[1741,-186,73,2]].map(([x,y,l,w])=>({x,y,l,w,a:0,kind:'Ограда и КПП'}))
 function configure(index){
  if(index>=4){mode=index;return}
  mode=index
  parked=layouts[mode]
- fixed=[...parked,...bins,...(mode===3?[...structures,...districtParking]:structures.slice(0,11))]
+ fixed=[...parked,...bins,...(mode===3?[...structures,...depotWalls,...districtParking]:structures.slice(0,11))]
 }
 configure(0)
 function hit(a,b){
@@ -2064,14 +2065,14 @@ function paintDepot(){
   }
  }
  // Impound lot with a wide turnaround, guard cabin and striped gate
- rect(1640,-396,183,213,'#bac1b4');rect(1646,-390,171,201,'#626e75')
- rect(1616,-316,49,56,ash)
- line([1644,-317,1644,-392,1820,-392,1820,-186,1644,-186,1644,-259],ink,4)
- line([1644,-317,1644,-392,1820,-392,1820,-186,1644,-186,1644,-259],'#d7e4dd',2,[7,3])
- for(let y of [-370,-207])for(let i=0;i<=8;i++)rect(1661+18*i,y-16,1,32,'#dcd8bf')
- rect(1626,-347,18,26,ink);rect(1628,-345,14,22,'#548a9e');rect(1630,-343,10,16,'#ced7d7')
- for(const y of [-316,-260]){rect(1639,y-3,9,6,ink);line([1643,y,1643,y+(y===-316?-23:23)],'white',3);line([1643,y,1643,y+(y===-316?-23:23)],'#ef5543',3,[4,3])}
- for(let x of [1631,1680])line([x-4,-293,x+2,-288,x-4,-283],'#fff6cd',2)
+ rect(1665,-396,151,213,'#bac1b4');rect(1670,-390,142,201,'#626e75')
+ rect(1645,-316,40,56,ash)
+ line([1668,-317,1668,-392,1814,-392,1814,-186,1668,-186,1668,-259],ink,4)
+ line([1668,-317,1668,-392,1814,-392,1814,-186,1668,-186,1668,-259],'#d7e4dd',2,[7,3])
+ for(let y of [-370,-207])for(let i=0;i<=8;i++)rect(1673+17*i,y-16,1,32,'#dcd8bf')
+ rect(1663,-347,18,26,ink);rect(1665,-345,14,22,'#548a9e');rect(1667,-343,10,16,'#ced7d7')
+ for(const y of [-316,-260]){rect(1657,y-3,9,6,ink);line([1661,y,1661,y+(y===-316?-23:23)],'white',3);line([1661,y,1661,y+(y===-316?-23:23)],'#ef5543',3,[4,3])}
+ for(let x of [1656,1689])line([x-4,-293,x+2,-288,x-4,-283],'#fff6cd',2)
  rect(1706,-315,76,54,'#206255')
  board(1744,-304,'ЗОНА РАЗГРУЗКИ',69,'#126350')
  for(let k of [-1,1])for(let j of [-1,1])line([1744+k*24,-288+j*26,1744+k*37,-288+j*26,1744+k*37,-288+j*14],'#69f6bc',3)
@@ -2082,7 +2083,7 @@ const towing=(()=>{
  const key='yu-tow-best',action=$('lift'),duration=300
  let assigned=null,load=null,job=null,targets=[],stored=[],best=0,flash=0,warning='',bump=0,clock=0
  const inside=q=>q.x>=1698&&q.x<=1796&&q.y>=-348&&q.y<=-229
- const apron=q=>q.x>1649&&q.x<1810&&q.y> -350&&q.y< -228||q.x>=1605&&q.x<1660&&Math.abs(q.y+288)<26
+ const apron=q=>q.x>1669&&q.x<1812&&q.y> -350&&q.y< -228||q.x>=1644&&q.x<1684&&Math.abs(q.y+288)<26
  const zone=q=>Math.abs(q.x-depot.x)<36&&Math.abs(q.y-depot.y)<25
  const box=p=>({...p,l:22.5,w:6.6})
  const atBed=()=>({...move(rig,rig.a,-7.5),a:rig.a})
@@ -2126,14 +2127,14 @@ const towing=(()=>{
   try{best=Number(localStorage.getItem(key))||0}catch{}
   parked=standardParking.map(p=>p.violation&&!p.r?{...p,...move(p,p.a+PI/2,4)}:p)
   targets=parked.filter(p=>p.violation)
-  fixed=[...parked,...bins,...structures,...districtParking.filter(b=>!apron(b))]
+  fixed=[...parked,...bins,...structures,...depotWalls,...districtParking.filter(b=>!apron(b))]
   const q=outer.atDistance(335,-7)
   rig={...q,v:0,b:q.a,wheel:0,s:0};camera=q.a
   action.hidden=false;begin()
  }
  const bays=Array.from({length:16},(_,i)=>({
-  x:1670+i%8*18,y:i<8?-370:-207,a:PI/2,l:14,w:7,
-  stop:{x:clamp(1670+i%8*18,1676,1788),y:i<8?-336:-241}
+  x:1681.5+i%8*17,y:i<8?-370:-207,a:PI/2,l:14,w:7,
+  stop:{x:clamp(1681.5+i%8*17,1706,1788),y:i<8?-336:-241}
  }))
  function aligned(){
   if(!assigned)return false
@@ -2190,7 +2191,7 @@ const towing=(()=>{
    const ds=rig.v*dt,da=ds*rig.wheel*.041/(1+(rig.v/64)**2)
    const q={...move(rig,rig.a+da/2,ds),a:rig.a+da}
    const blocked=ds&&(stream.some(d=>hit(box(q),d.car))||fixed.some(p=>Math.abs(p.x-q.x)<p.l+p.w+32&&Math.abs(p.y-q.y)<p.l+p.w+32&&hit(box(q),p)))
-   const onRoad=p=>p.x>1626&&p.y>-400&&p.y< -180?apron(p):nearAsphalt(p.x,p.y,0)
+   const onRoad=p=>apron(p)||nearAsphalt(p.x,p.y,0)
    if(blocked||q.x<limits[0]+32||q.x>limits[2]-32||q.y<limits[1]+32||q.y>limits[3]-32||!onRoad(q)||!onRoad(move(q,q.a,Math.sign(ds)*14))){
     if(blocked&&elapsed>bump&&Math.abs(rig.v)>6){sound.fx('hit',Math.abs(rig.v));bump=elapsed+1}
     rig.v=0
@@ -2202,7 +2203,7 @@ const towing=(()=>{
  function guide(){
   if(assigned)return [assigned.stop,'В жёлтую рамку']
   if(!load){
-   if(rig.x>1640&&rig.y< -170)return [gate,'К выезду']
+   if(rig.x>1660&&rig.y< -170)return [gate,'К выезду']
    if(rig.x>1490&&rig.y<353)return [junctionD,'К выезду в ЖК']
    return [nearest(),'К нарушителю']
   }
