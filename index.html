@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Ютаново 3.0 • Живой двор</title>
+<title>Ютаново 3.1 • Эвакуатор</title>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
 :root{color:#fffdf1;--sun:#ffda4e;--pad:clamp(12px,2.4vmin,26px);--bg:#122431f5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
@@ -155,10 +155,16 @@ p{font-size:15px;line-height:1.5;color:#dbe5e7;margin:12px 0 19px}
 @media(max-width:760px),(pointer:coarse){#horn{bottom:100px}}
 @media(max-height:550px){#horn{bottom:66px}#select header{display:none}#m4.next{padding-block:9px}}
 @media(max-width:550px){#horn{top:180px;bottom:auto;min-height:36px;width:38px}}
+#m5{background:#175245;border-color:#398268}#m5 em{color:#96efb9}
+#lift{position:absolute;right:0;bottom:8px;font-size:14px;background:#153344;color:#fff;z-index:1}
+#lift.ready{background:#70efb4;color:#123336}
+@media(pointer:coarse),(max-width:760px){#lift{bottom:98px;font-size:12px;padding:0 10px;min-height:39px}}
+@media(max-height:550px){#lift{bottom:74px}#home .choice{padding-block:6px;margin-bottom:7px}#home .choice small{font-size:11px}#home h2{margin-bottom:6px}}
+@media(min-width:761px) and (max-width:1020px){#lift{bottom:74px}}
 </style></head>
 <body>
 <canvas id="scene" aria-label="Ютаново. Проедьте по часовой стрелке и вернитесь к старту, не задев машины."></canvas>
-<div id="ui" hidden>
+<div id="ui" hidden><button id="lift" hidden>E · Погрузить</button>
 <div class="panel" id="stats"><div class="row"><h1 id="modeTitle">Ютаново</h1><span id="time">00:00.0</span></div><div id="bar"><div id="fill"></div></div><div class="row small"><span id="section">Южный въезд</span><span id="distance"></span></div></div>
 <div class="panel" id="hint"><span id="arrow">↑</span><span id="note">По часовой стрелке</span></div>
 <div id="tools">
@@ -176,12 +182,13 @@ p{font-size:15px;line-height:1.5;color:#dbe5e7;margin:12px 0 19px}
 </div>
 <section id="garage" aria-label="Главное меню">
 <div id="art"><button id="openPlan"><svg viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17"/></svg>Карта ЖК</button><button id="menuSound" aria-label="Звук"></button><canvas id="skyline" aria-hidden="true"></canvas>
-<div id="wordmark"><strong>ЮТАНОВО</strong><span>ДВОР • МОСКВА • 3.0</span></div></div>
+<div id="wordmark"><strong>ЮТАНОВО</strong><span>ДВОР • МОСКВА • 3.1</span></div></div>
 <div id="select">
-<header><span>ЮТАНОВО 3.0</span><span class="live">● ЖИВОЙ ДВОР</span></header>
+<header><span>ЮТАНОВО 3.1</span><span class="live">● ЖИВОЙ ДВОР</span></header>
 <div id="home">
 <h2>Куда едем?</h2>
 <button class="choice next" id="m4"><em> P </em><span><b>Найти парковку</b><small>Успейте занять место раньше соседей</small></span><strong>→</strong></button>
+<button class="choice" id="m5"><em><svg viewBox="0 0 24 24"><path d="M2 16h20v-5l-3-4h-4v9M12 15V6L5 3 2 7M2 7v4h2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></em><span><b>Эвакуатор</b><small>5 минут · Рейсы до Красного Строителя</small></span><strong>›</strong></button>
 <button class="choice" id="challenge"><em><svg viewBox="0 0 24 24"><path d="M1 5h14v12H1zM15 9h5l3 4v4h-8"/><circle cx="6" cy="18" r="2"/><circle cx="19" cy="18" r="2"/></svg></em><span><b>Испытание на фуре</b><small>Круг без касаний · три сложности</small></span><strong>›</strong></button>
 <button class="choice" id="m3"><em>↗</em><span><b>Свободная поездка</b><small>Четыре машины и весь район</small></span><strong>›</strong></button>
 </div>
@@ -1245,7 +1252,7 @@ const structures=blocks.map(b=>({...b,a:b.rot,l:b.w/2,w:b.d/2,kind:'Здание
 const bins=wasteSites.map(p=>({...p,l:34,w:20,kind:'Контейнеры'}))
 let mode=0,parked,fixed
 function configure(index){
- if(index===4){mode=4;return}
+ if(index>=4){mode=index;return}
  mode=index
  parked=layouts[mode]
  fixed=[...parked,...bins,...(mode===3?[...structures,...districtParking]:structures.slice(0,11))]
@@ -1267,6 +1274,7 @@ function pose(){
 }
 function move(p,a,d){return {x:p.x+d*Math.cos(a),y:p.y+d*Math.sin(a)}}
 function bodies(p){
+ if(mode===5)return [towing.box(p)]
  if(mode===3&&ride)return [{x:p.x,y:p.y,a:p.a,l:fleet[ride].l,w:fleet[ride].w}]
  return [{...move(p,p.a,12),a:p.a,l:11,w:6.7},{...move(p,p.b,-24),a:p.b,l:29,w:6.7}]
 }
@@ -1605,7 +1613,7 @@ function drawCity(){
  sedan(91,h-9,'#ffcc36',false);sedan(309,h-9,'#59cbbf',true)
 g=prev;seed=oldSeed
 }
-const modes=['Лёгкий','Средний','Хардкор','Свободный','Парковка']
+const modes=['Лёгкий','Средний','Хардкор','Свободный','Парковка','Эвакуатор']
 const descriptions=['Больше места для поворотов','Исходная расстановка машин','Тесные углы и манёвры задним ходом','Выбор автомобиля и весь район','Займите место раньше соперников']
 const testerBuild=true
 const saveKey='yu-map2-modes-v1'
@@ -1686,25 +1694,25 @@ function driveRide(dt,steer){
 
 function selectMode(index,chosen=false){
  if((index===3||index===4)&&!chosen){if(state!=='menu')menu();showFleet(index);return}
- $('fleet').hidden=true
+ $('fleet').hidden=true;$('lift').hidden=true;$('time').style.color=''
  if(!available(index))return
  configure(index)
  best=progress.times[mode]||0
  $('modeTitle').textContent=mode===3?fleet[ride].name:modes[mode];$('fill').style.background='';$('arrow').style.transform='';$('hint').style.background=''
  $('garage').hidden=true;$('ui').hidden=false
- $('mini').setAttribute('aria-label',mode===4?'Поиск места':mode===3?'Карта района':'Схема круга')
- $('scene').setAttribute('aria-label',mode===4?'Припаркуйтесь на свободном месте':mode===3?'Свободная поездка по району':'Круг по часовой стрелке без касаний')
+ $('mini').setAttribute('aria-label',mode===5?'Эвакуатор и площадка у МЦД':mode===4?'Поиск места':mode===3?'Карта района':'Схема круга')
+ $('scene').setAttribute('aria-label',mode===5?'Доставьте нарушителей на площадку':mode===4?'Припаркуйтесь на свободном месте':mode===3?'Свободная поездка по району':'Круг по часовой стрелке без касаний')
  $('bar').hidden=mode===3
  $('hint').hidden=mode===3
- detail=mode===4?2:0;state='ready';size();reset();begin()
+ detail=mode>=4?2:0;state='ready';size();reset();begin()
 }
 function menu(){
  sound.quiet()
  clearKeys();state='menu'
  $('garage').hidden=false;$('ui').hidden=true;$('shade').hidden=true
  $('home').hidden=false;$('difficulty').hidden=true
- $('rule').textContent=parkBest?'Лучшая парковка · '+duration(parkBest):'Выберите режим мышью или клавишами 1–3'
- $('m4').onclick=()=>selectMode(4)
+ $('rule').textContent=parkBest?'Лучшая парковка · '+duration(parkBest):'Выберите режим мышью или клавишами 1–4'
+ $('m4').onclick=()=>selectMode(4);$('m5').onclick=()=>selectMode(5)
  $('m3').onclick=()=>selectMode(3)
  $('challenge').onclick=()=>{
   $('home').hidden=true;$('difficulty').hidden=false
@@ -1835,9 +1843,10 @@ function hud(t){
  const refresh=radarMode!==mode||t-radarTime>=45||t<radarTime||state!=='play'
  if(refresh){radarTime=t;radarMode=mode}
  const s=rig.s,f=clamp((s-start)/(finish-start),0,1)
- setHUD('time',duration(elapsed))
+ if(mode!==5)setHUD('time',duration(elapsed))
  setHUD('speed',Math.round(Math.abs(rig.v)*3.6/unitsPerMetre))
  setHUD('gear',rig.v<-.5?'R':'D')
+ if(mode===5)return towing.hud(refresh)
  if(mode===4)return parkingHUD(refresh)
  if(mode===3){
    setHUD('distance',Math.floor(travelled/unitsPerMetre)+' м')
@@ -1874,7 +1883,7 @@ function hud(t){
 function render(t){
  ctx.setTransform(dpr,0,0,dpr,0,0)
  const prev=g;g=ctx;cx=rig.x;cy=rig.y
- if(mode===3)rect(0,0,W,H,'#192e3c')
+ if(mode===3||mode===5)rect(0,0,W,H,'#192e3c')
  ctx.save()
  ctx.translate(W/2,H*(W<550?.484:state==='ready'?.51:.56));ctx.scale(scale,scale);ctx.rotate(-camera-PI/2);ctx.translate(-cx,-cy)
  ctx.imageSmoothingEnabled=true
@@ -1882,13 +1891,15 @@ function render(t){
  const x0=Math.max(limits[0],Math.floor(cx)-radius),y0=Math.max(limits[1],Math.floor(cy)-radius)
  const w=Math.min(limits[2],Math.ceil(cx)+radius)-x0,h=Math.min(limits[3],Math.ceil(cy)+radius)-y0
  ctx.drawImage(map,x0-limits[0],y0-limits[1],w,h,x0,y0,w,h)
- drawTraffic(t,scale)
+ if(mode!==5)drawTraffic(t,scale)
+ if(cx+radius>1680)drawTrain(t)
  const range=radius+22
  for(const p of parked)if(Math.abs(p.x-cx)<range&&Math.abs(p.y-cy)<range){
   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a)
   ctx.drawImage(p.sprite,-18,-11,36,22);ctx.restore()
  }
- if(mode===4)drawParking(range)
+ if(mode===5)towing.draw(range)
+ else if(mode===4)drawParking(range)
  else if(mode!==3)markings(t)
  else{
    ctx.strokeStyle='#ffda4e';ctx.lineWidth=4;ctx.setLineDash([12,10])
@@ -1896,7 +1907,7 @@ function render(t){
    ctx.setLineDash([])
  }
  if(mode===3&&ride)drawRide(rig,ride)
- else if(mode!==4)truck(rig)
+ else if(mode<4)truck(rig)
  if(crash){
   const p=crash.b??crash.body
   if(p)at(p.x,p.y,p.a,()=>{g.strokeStyle='#ff493d';g.lineWidth=2;g.strokeRect(-p.l-1,-p.w-1,2*p.l+2,2*p.w+2)})
@@ -1914,7 +1925,7 @@ function reset(){
  travelled=0;radarMode=-1;parkingPan=0
  clearKeys();historyLog=[];practice=false;rig=pose();camera=rig.a;elapsed=0;crash=null
  state='ready';$('intro').hidden=false;$('shade').hidden=true
- if(mode===4){startParking();begin()}
+ if(mode===4){startParking();begin()}else if(mode===5)towing.start()
 }
 function begin(){
  if(state!=='ready')return
@@ -1932,6 +1943,7 @@ function pause(){
  if(state==='paused'){resume();return}
  if(state!=='play'&&state!=='ready')return
  resumeState=state;state='paused'
+ if(mode===5){modal('ЭВАКУАТОР  /  ПАУЗА','Смена · 5 минут','Оранжевым отмечены нарушители. Остановитесь платформой рядом и нажмите E. Выезжайте на Дорожную, у станции сверните в ворота. В зелёной зоне остановитесь и снова нажмите E. В зачёт идут только разгруженные машины. Стрелки — движение, пробел — стоп, H — сигнал.','Продолжить');return}
  if(mode===4){modal('ЮТАНОВО  /  ПАУЗА','Поиск парковки','Зелёные точки — свободные места. Стрелка указывает направление. У обочины парковка с нарушением. Пропускайте людей и курьеров. H — клаксон. Оранжевый цвет означает, что соперник уже рядом. При ДТП заезд заканчивается. Во встречном разъезде машины ждут, пока вы освободите путь. Встаньте в разметку передом или задом и замрите на секунду. ↑ газ, ↓ тормоз и задний ход, пробел — стоп.','Продолжить');return}
  if(mode===3){
   modal('ЮТАНОВО  /  ПАУЗА','Свободная поездка','Езжайте в любом направлении до границ карты. Объезжайте здания и припаркованные машины. Газ — ↑, руль — ← и →, тормоз и задний ход — ↓.','Продолжить')
@@ -1940,7 +1952,7 @@ function pause(){
  modal('ЮТАНОВО  /  ПАУЗА','Круг без касаний','Объедьте ЖК по часовой стрелке и вернитесь к клетчатой линии. Следите за полуприцепом на поворотах. Руль полностью ручной. Для небольшой коррекции коротко нажмите стрелку. Газ — ↑, руль — ← и →, тормоз и задний ход — ↓. На телефоне удерживайте кнопки.','Продолжить')
 }
 function resume(){
- if(mode===4&&(state==='win'||state==='crash')){reset();return}
+ if(mode>=4&&(state==='win'||state==='crash')){reset();return}
  if(state==='win'){
   if(practice)reset()
   else selectMode(mode+1)
@@ -1970,6 +1982,7 @@ function finishRun(){
 }
 function update(dt){
  if(state!=='play')return
+ if(mode===5)return towing.tick(dt)
  if(mode===4)return driveParking(dt)
  if(!rig.v&&!held('gas')&&!held('back')&&!elapsed)return
  elapsed+=dt
@@ -2008,11 +2021,276 @@ function sensor(t){
  }
 }
 
+const depot={x:1744,y:-288},gate={x:1573,y:-288},junctionD={x:1576,y:409}
+function paintDepot(){
+ const old=g;g=map.getContext('2d');g.save();g.setTransform(1,0,0,1,-limits[0],-limits[1])
+ function board(x,y,text,w,background='#184e71',a=0){
+  at(x,y,a,()=>{rect(-w/2-1,-9,w+2,18,ink);rect(-w/2,-8,w,16,background)
+   g.textAlign='center';g.font='bold 9px Arial';g.fillStyle='white';g.fillText(text,0,3,w-5)})
+ }
+ // Station forecourt, covered passage and bus bays
+ rect(1666,-686,154,135,'#d9d3bd')
+ for(let x=1670;x<1815;x+=12)rect(x,-686,1,135,'#c5c0ac')
+ for(let y=-682;y< -550;y+=12)rect(1666,y,154,1,'#c5c0ac')
+ line([1600,-618,1700,-614,1700,-672,1644,-674,1617,-643],ash,28)
+ busStop(1732,-652,PI/2)
+ board(1752,-548,'D2   КРАСНЫЙ СТРОИТЕЛЬ',143,'#974466')
+ for(const x of [1775,1797])for(let y=-673;y< -625;y+=22){
+  oval(x+3,y+4,9,10,'#59634a66');oval(x,y,9,9,'#527e51');oval(x-2,y-2,6,6,'#87aa55')
+ }
+ // Restore breaks in the median at the courtyard exit and depot drive.
+ const axis=y=>1632-(y+1300)*112/3410
+ for(const y of [-618,-288,407,2340]){
+  const x=y===2340?brickAxis.at(-1)[0]:axis(y)
+  at(x,y,y===2340?.2:.033,()=>{
+   rect(-49,-29,98,58,ash)
+   for(const k of [-1,1]){rect(-5,k*29-2,10,4,'#f4eed6');rect(-3,k*29-1,6,2,'#202f39')}
+   for(let k=-40;k<=40;k+=20)rect(k,-.8,7,1.6,'#fff6d5')
+  })
+ }
+ for(let y of [351,-351,-564]){
+  const x=axis(y)
+  at(x,y,.033,()=>{
+   for(let i=-44;i<45;i+=6)if(Math.abs(i)>5)rect(i,-8,3,16,'#fff3ce')
+   for(let i of [-54,54]){
+    rect(i-4,-6,8,12,ink);rect(i-3,-5,6,10,'#2e85c4');poly([i-3,4,i,-3,i+3,4],'white')
+   }
+  })
+ }
+ for(let y=-505;y<320;y+=90){
+  const x=axis(y)
+  for(const d of [-1,1]){
+   if(Math.abs(y+288)<44)continue
+   const u=x+d*53
+   line([u,y,u+10,y+8],'#213d4344',3);oval(u,y,3,3,ink);line([u,y,u-8*d,y],'#e2e8ce',2)
+  }
+ }
+ board(1506,333,'← ЖК ЮТАНОВО',85,'#225677',.035)
+ board(1665,152,'↑  МЦД   •   D2',79,'#974466')
+ board(1634,-203,'РАЗГРУЗКА →',80,'#146453')
+ board(1511,-76,'ул. Дорожная',88,'#235372',-1.54)
+ board(1456,-660,'ул. Газопровод',94,'#235372',.06)
+ // Impound lot with a wide turnaround, guard cabin and striped gate
+ rect(1640,-396,183,213,'#bac1b4');rect(1646,-390,171,201,'#626e75')
+ rect(1616,-316,49,56,ash)
+ line([1644,-317,1644,-392,1820,-392,1820,-186,1644,-186,1644,-259],ink,4)
+ line([1644,-317,1644,-392,1820,-392,1820,-186,1644,-186,1644,-259],'#d7e4dd',2,[7,3])
+ for(let y of [-370,-207])for(let i=0;i<=8;i++)rect(1661+18*i,y-16,1,32,'#dcd8bf')
+ rect(1650,-347,28,26,ink);rect(1652,-345,24,22,'#548a9e');rect(1654,-343,20,16,'#ced7d7')
+ for(const y of [-316,-260]){rect(1639,y-3,9,6,ink);line([1643,y,1643,y+(y===-316?-23:23)],'white',3);line([1643,y,1643,y+(y===-316?-23:23)],'#ef5543',3,[4,3])}
+ for(let x of [1631,1680])line([x-4,-293,x+2,-288,x-4,-283],'#fff6cd',2)
+ board(1744,-336,'ЗОНА РАЗГРУЗКИ',100,'#126350')
+ rect(1706,-315,76,54,'#206255')
+ for(let k of [-1,1])for(let j of [-1,1])line([1744+k*24,-288+j*26,1744+k*37,-288+j*26,1744+k*37,-288+j*14],'#69f6bc',3)
+ g.restore();g=old
+}
+paintDepot()
+const towing=(()=>{
+ const key='yu-tow-best',action=$('lift'),duration=300
+ let load=null,job=null,targets=[],stored=[],best=0,flash=0,warning='',bump=0,clock=0
+ const inside=q=>q.x>=1698&&q.x<=1796&&q.y>=-348&&q.y<=-229
+ const apron=q=>q.x>1649&&q.x<1810&&q.y> -350&&q.y< -228||q.x>=1605&&q.x<1660&&Math.abs(q.y+288)<26
+ const zone=q=>Math.abs(q.x-depot.x)<36&&Math.abs(q.y-depot.y)<25
+ const box=p=>({...p,l:22.5,w:6.6})
+ const atBed=()=>({...move(rig,rig.a,-7.5),a:rig.a})
+ const nearest=()=>targets.reduce((a,b)=>!a||distP(b,rig)<distP(a,rig)?b:a,null)
+ function eligible(){
+  const b=atBed()
+  return targets.filter(p=>distP(p,b)<34&&Math.abs((p.x-b.x)*Math.cos(rig.a)+(p.y-b.y)*Math.sin(rig.a))<23).sort((a,c)=>distP(a,b)-distP(c,b))[0]
+ }
+ const stream=[]
+ function populate(){
+  stream.length=0
+  for(const [r,dir,off,speed] of [[motorway,1,19,67],[motorway,-1,-19,74],[brick,1,12,49],[brick,-1,-12,55]]){
+   for(let s=140+Math.random()*140;s<r.len-140;s+=515){
+    const p=r.atDistance(s,off)
+    stream.push({r,s,dir,off,speed,v:speed,color:randomItem(paints),car:{...p,a:p.a+(dir<0?PI:0),l:12,w:6}})
+   }
+  }
+ }
+ function moveStream(dt){
+  const player=box(rig)
+  for(const d of stream){
+   const {r,dir,off}=d
+   let s=d.s+dir*dt*Math.min(d.speed,d.v+dt*34)
+   if(s<0||s>r.len){
+    if(distP(d.car,rig)<Math.hypot(W,H)/scale*.62+60)continue
+    s=dir>0?0:r.len
+    if(distP(r.atDistance(s),rig)<Math.hypot(W,H)/scale*.62+60)continue
+   }
+   const p=r.atDistance(s,off)
+   const q={...p,a:p.a+(dir<0?PI:0),l:12,w:6}
+   const gap={...q,...move(q,q.a,6),l:18}
+   if(hit(gap,player)||stream.some(o=>o!==d&&Math.abs(o.car.y-q.y)<48&&hit(gap,o.car))){
+    d.v=0;continue
+   }
+   d.s=s;d.car=q;d.v=Math.min(d.speed,d.v+dt*34)
+  }
+ }
+ function start(){
+  populate()
+  load=job=null;stored=[];clock=flash=bump=parkingPan=0;warning=''
+  try{best=Number(localStorage.getItem(key))||0}catch{}
+  parked=standardParking.map(p=>p.violation&&!p.r?{...p,...move(p,p.a+PI/2,4)}:p)
+  targets=parked.filter(p=>p.violation)
+  fixed=[...parked,...bins,...structures,...districtParking.filter(b=>!apron(b))]
+  const q=outer.atDistance(335,-7)
+  rig={...q,v:0,b:q.a,wheel:0,s:0};camera=q.a
+  action.hidden=false;begin()
+ }
+ function say(msg,t=1.5){warning=msg;flash=elapsed+t}
+ function use(){
+  if(mode!==5||state!=='play'||job)return
+  if(Math.abs(rig.v)>1.2)return say('Сначала остановитесь')
+  if(load&&!zone(rig))return say('Встаньте в зелёную зону')
+  const p=load||eligible()
+  if(!p)return say('Подъедьте ближе к цели')
+  rig.v=rig.wheel=0
+  if(!load){
+   targets.splice(targets.indexOf(p),1);parked.splice(parked.indexOf(p),1);fixed.splice(fixed.indexOf(p),1)
+  }
+  const i=stored.length
+  const bay={x:1670+i%8*18,y:Math.floor(i/8)%2?-207:-370,a:PI/2}
+  job={p,from:load?atBed():p,to:load?bay:atBed(),time:0,duration:load?2.8:3.8}
+  flash=0
+ }
+ action.onclick=use
+ function finish(){
+  const record=stored.length>best
+  best=Math.max(best,stored.length)
+  try{localStorage.setItem(key,String(best))}catch{}
+  state='win';rig.v=0;action.hidden=true
+  modal('ЭВАКУАТОР  /  СМЕНА ЗАВЕРШЕНА','Доставлено · '+stored.length,(record?'Новый рекорд! ':'')+'Лучший результат за 5 минут — '+best+'.'+(load||job?' Незавершённый рейс не засчитан.':''),'Новая смена')
+  $('again').hidden=true
+ }
+ function tick(dt,real=dt){
+  real=Math.min(duration-clock,real);clock=Math.min(duration,clock+real);elapsed=clock
+  if(dt)moveStream(dt)
+  if(job){
+   job.time+=real
+   if(job.time+1e-7>=job.duration){
+    if(load){stored.push({...job.to,color:load.color});load=null;say('Доставлено +1',1.4)}
+    else{load=job.p;say('На Дорожную → МЦД')}
+    job=null
+   }
+  }else{
+   const brake=held('stop'),gas=held('gas'),reverse=held('back')
+   const target=brake?0:gas?(load?103:124):reverse?-36:0
+   const rate=brake?208:target*rig.v<0?150:!target?51:load?35:48
+   rig.v+=clamp(target-rig.v,-rate*dt,rate*dt)
+   const steer=Number(held('right'))-Number(held('left'))
+   rig.wheel+=clamp(steer-rig.wheel,-dt*5,dt*5)
+   const ds=rig.v*dt,da=ds*rig.wheel*.041/(1+(rig.v/64)**2)
+   const q={...move(rig,rig.a+da/2,ds),a:rig.a+da}
+   const blocked=ds&&(stream.some(d=>hit(box(q),d.car))||fixed.some(p=>Math.abs(p.x-q.x)<p.l+p.w+32&&Math.abs(p.y-q.y)<p.l+p.w+32&&hit(box(q),p)))
+   const onRoad=p=>apron(p)||nearAsphalt(p.x,p.y,0)
+   if(blocked||q.x<limits[0]+32||q.x>limits[2]-32||q.y<limits[1]+32||q.y>limits[3]-32||!onRoad(q)||!onRoad(move(q,q.a,Math.sign(ds)*14))){
+    if(blocked&&elapsed>bump&&Math.abs(rig.v)>6){sound.fx('hit',Math.abs(rig.v));bump=elapsed+1}
+    rig.v=0
+   }else Object.assign(rig,q)
+  }
+  followParkingCamera(dt)
+  if(clock>=duration)finish()
+ }
+ function guide(){
+  if(!load){
+   if(rig.x>1640&&rig.y< -170)return [gate,'К выезду']
+   if(rig.x>1490&&rig.y<353)return [junctionD,'К выезду в ЖК']
+   return [nearest(),'К нарушителю']
+  }
+  if(rig.x>1510&&rig.y< -244&&rig.y> -332||inside(rig))return [depot,'На площадку']
+  if(rig.x>1490&&rig.y<520)return [gate,'К воротам МЦД']
+  if(rig.y>1730||rig.x>1490&&rig.y>520)return [rig.x<1420?{x:1470,y:2330}:gate,'На Дорожную']
+  if(rig.y>1410)return [{x:754,y:1380},'К развилке']
+  if(rig.y>900&&rig.x>=730)return [{x:1086,y:843},'Мимо школы']
+  let road=null,dd=95,s=0
+  for(const r of [west,east,inner,outer,ring])for(const p of r.nodes){
+   const d=Math.abs(rig.x-p.x)+Math.abs(rig.y-p.y)
+   if(d<dd){road=r;dd=d;s=p.s}
+  }
+  if(road===west&&s>45)return [west.atDistance(Math.max(0,s-220)),'На север ЖК']
+  if(road===east&&s>45)return [east.atDistance(Math.max(0,s-220)),'Мимо школы']
+  if(road===east||road===outer||road===inner){
+   const r=road===east?outer:road
+   if(road===east||s<r.len-42)return [r.atDistance(Math.min(r.len,(road===east?0:s)+220)),'К выезду из ЖК']
+  }
+  if(road===west||road===ring&&s<ring.len-160)return [ring.atDistance(road===west?195:s+160),'По северной дуге']
+  return [junctionD,'На Дорожную']
+ }
+ function hud(refresh){
+  const [q,msg]=guide(),p=load?zone(rig):eligible(),slow=Math.abs(rig.v)<=1.2
+  const left=Math.ceil(duration-clock)
+  setHUD('time',String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0'))
+  $('time').style.color=left<=30?'#ff855c':''
+  setHUD('section','Доставлено · '+stored.length)
+  setHUD('distance',job?'Кран':load?'С грузом':'Пустой')
+  $('fill').style.transform='scaleX('+(job?job.time/job.duration:1-clock/duration)+')'
+  $('fill').style.background=job?'#ffd155':'#4bd3a0'
+  setHUD('arrow',job?'⚙':p?'P':'↑')
+  $('arrow').style.transform='rotate('+(job||p?0:Math.atan2(q.y-rig.y,q.x-rig.x)-camera)+'rad)'
+  setHUD('note',job?(load?'Разгрузка':'Погрузка'):flash>elapsed?warning:p?(slow?'Нажмите E':'Остановитесь'):msg+' · '+Math.round(distP(rig,q)/5.5)+' м')
+  action.hidden=state!=='play'||!!job
+  action.className=p&&slow?'ready':''
+  setHUD('lift',load?'E · Разгрузить':'E · Погрузить')
+  if(!refresh)return
+  const old=g;g=mini;g.clearRect(0,0,296,368);rect(0,0,296,368,'#172f41')
+  g.save();g.translate(148,184);g.scale(.109,.109);g.translate(-830,-880)
+  for(const r of [gas,brick,...access,motorway])line(r.points,'#7792a1',r.width+9)
+  line([1574,-288,1744,-288],'#82b5b1',61)
+  for(const p of targets)oval(p.x,p.y,20,20,load?'#b7764c':'#ff9141')
+  rect(1669,-363,150,150,'#42e6ac');if(!load&&q)oval(q.x,q.y,45,45,'#ffe478')
+  at(rig.x,rig.y,rig.a,()=>{oval(0,0,87,87,dark);poly([82,0,-54,-50,-31,0,-54,50],'white')})
+  g.restore();g=old
+ }
+ function draw(range){
+  for(const d of stream)if(distP(d.car,rig)<range)compact(d.car,d.color)
+  for(const p of stored)if(distP(p,rig)<range)car(p.x,p.y,p.a,p.color)
+  if(!load&&!job)for(const p of targets)if(distP(p,rig)<range)at(p.x,p.y,p.a,()=>{
+   g.strokeStyle='#ff913c';g.lineWidth=1.3;g.strokeRect(-15,-8,30,16)
+   g.rotate(camera+PI/2-p.a);oval(0,-13,4,4,'#ef6419');rect(-.7,-16,1.4,3.5,'white');rect(-.7,-11.6,1.4,1.4,'white')
+  })
+  if(load)at(depot.x,depot.y,camera+PI/2,()=>{g.fillStyle='#9fffdc';g.font='900 15px Arial';g.textAlign='center';g.fillText('↓',0,5)})
+  const green='#69bc38',steel='#b2c1bd',black='#162b32'
+  at(rig.x,rig.y,rig.a,()=>{
+   rect(-21,-5,46,15,'#16263855')
+   for(const x of [-16,-10,15])for(const y of [-7.3,5.2])rect(x-2.5,y,5,2.2,black)
+   rect(-23,-6.9,46,13.8,black);rect(-22,-6.4,29,12.8,steel)
+   for(let y of [-6,3]){rect(-22,y,29,3,'#708485');for(let x=-21;x<6;x+=2)rect(x,y,1,3,'#425860')}
+   for(let y of [-7,6]){rect(-22,y,30,1.2,green);for(let x=-21;x<7;x+=6)rect(x,y,2,1,'#fff8bc')}
+   rect(11,-6.7,11,13.4,green);rect(18,-6,3,12,'#1e4359');rect(19,-5,1,7,'#7ea5b6')
+   rect(12,-5,5,10,'#9bd64a');rect(13,-3,3,6,'#eef5df');rect(14,-2,1,4,green)
+   for(let y of [-1,1]){
+    rect(21,y*5-.8,2,1.6,'#ffffdc');rect(-23,y*5-.8,1.4,1.6,'#ff5340')
+    rect(18,y*7.5-1,2,2,black)
+    const lit=Math.sin(elapsed*15)*y>0
+    if(lit)oval(12,y*4,4,4,'#ffa60055')
+    rect(11,y*4-1,2.6,2,lit?'#fff69a':'#ff8c12')
+   }
+   rect(7,-7,4,14,black);rect(8,-6,2,12,'#365760')
+   if(!job){line([8,-5,10,5,7,3],black,2);if(load){g.scale(.92,.92);car(-8.15,0,0,load.color)}}
+  })
+  if(job){
+   const u=job.time/job.duration,h=Math.sin(PI*u),k=smoothP(clamp((u-.17)/.66,0,1))
+   const {from:a,to:b}=job,x=a.x+(b.x-a.x)*k,y=a.y+(b.y-a.y)*k,angle=a.a+wrap(b.a-a.a)*k
+   const base=move(rig,rig.a,9),end=move({x,y},rig.a+PI/2,-6*h)
+   const reach=smoothP(clamp(Math.min(u,1-u)*7,0,1)),tip={x:base.x+(end.x-base.x)*reach,y:base.y+(end.y-base.y)*reach}
+   oval(x+3*h,y+4*h,14,8,'#17263870')
+   at(x,y,angle,()=>{g.scale(.94+h*.13,.94+h*.13);car(0,0,0,job.p.color)
+    for(const z of [-8,8])line([z,-7,z,7],'#ffb42c',1.3)
+    line([-9,0,9,0],steel,2)})
+   const path=[base.x,base.y,(base.x+tip.x)/2+3*h,(base.y+tip.y)/2-5*h,tip.x,tip.y]
+   line(path,black,4);line(path,'#546871',2);if(reach===1){line([tip.x,tip.y,x,y],'#f4d579',1.2);oval(x,y,1.6,1.6,'#ffe165')}
+  }
+ }
+ return {start,tick,hud,draw,use,box,get count(){return stored.length},get cargo(){return load},get targets(){return targets}}
+})()
+
 function frame(t){
  if(state==='menu'){requestAnimationFrame(frame);return}
- let dt=Math.min(.09,Math.max(0,(t-last)/1000))
+ let real=Math.max(0,(t-last)/1000),dt=Math.min(.09,real)
  last=t
  if(state==='play'){
+   if(mode===5&&real>dt)towing.tick(0,real-dt)
    while(dt>0){const d=Math.min(dt,1/100);update(d);dt-=d}
  }
  sound.mix();if(state==="play")sensor(t)
@@ -2503,8 +2781,8 @@ addEventListener('keydown',e=>{
  if(state==='menu'){
    const layer=!$('difficulty').hidden
    if(e.code==='Escape'&&layer)$('goBack').onclick()
-   if(!e.repeat&&/^Digit[1-3]$/.test(e.code)){
-    const n=Number(e.code.at(-1))-1;$(layer?'m'+n:['m4','challenge','m3'][n]).onclick()
+   if(!e.repeat&&(layer?/^Digit[1-3]$/:/^Digit[1-4]$/).test(e.code)){
+    const n=Number(e.code.at(-1))-1;$(layer?'m'+n:['m4','m5','challenge','m3'][n]).onclick()
    }else if(e.code==='Enter'&&!e.repeat&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();$(layer?'m0':'m4').onclick()}
    return
  }
@@ -2516,6 +2794,7 @@ addEventListener('keydown',e=>{
  if(e.repeat)return
  if(e.code==='Escape'||e.code==='KeyP')pause()
  if(e.code==='KeyR')reset()
+ if(e.code==='KeyE')towing.use()
  if(e.code==='KeyH')sound.fx('horn')
  if(e.code==='KeyZ')zoom()
  if(e.code==='Enter'){if(state==='ready')begin();else if(state!=='play')resume()}
