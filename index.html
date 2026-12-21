@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Ютаново 3.3 • Эвакуатор</title>
+<title>Ютаново 3.4 • Дороги</title>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
 :root{color:#fffdf1;--sun:#ffda4e;--pad:clamp(12px,2.4vmin,26px);--bg:#122431f5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
@@ -182,9 +182,9 @@ p{font-size:15px;line-height:1.5;color:#dbe5e7;margin:12px 0 19px}
 </div>
 <section id="garage" aria-label="Главное меню">
 <div id="art"><button id="openPlan"><svg viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17"/></svg>Карта ЖК</button><button id="menuSound" aria-label="Звук"></button><canvas id="skyline" aria-hidden="true"></canvas>
-<div id="wordmark"><strong>ЮТАНОВО</strong><span>ДВОР • МОСКВА • 3.3</span></div></div>
+<div id="wordmark"><strong>ЮТАНОВО</strong><span>ДВОР • МОСКВА • 3.4</span></div></div>
 <div id="select">
-<header><span>ЮТАНОВО 3.3</span><span class="live">● ЖИВОЙ ДВОР</span></header>
+<header><span>ЮТАНОВО 3.4</span><span class="live">● ЖИВОЙ ДВОР</span></header>
 <div id="home">
 <h2>Куда едем?</h2>
 <button class="choice next" id="m4"><em> P </em><span><b>Найти парковку</b><small>Успейте занять место раньше соседей</small></span><strong>→</strong></button>
@@ -221,7 +221,7 @@ function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
 function poly(a,c){g.beginPath();for(let i=0;i<a.length;i+=2)g.lineTo(a[i],a[i+1]);g.closePath();g.fillStyle=c;g.fill()}
 function oval(x,y,w,h,c){g.beginPath();g.ellipse(x,y,w,h,0,0,PI*2);g.fillStyle=c;g.fill()}
 function line(p,c,w,d=[],cap='round'){g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.strokeStyle=c;g.lineWidth=w;g.setLineDash(d);g.lineCap=cap;g.lineJoin='round';g.stroke();g.setLineDash([])}
-function path(p,c,w){g.strokeStyle=c;g.lineWidth=w;g.lineJoin=g.lineCap='round';g.stroke(new Path2D(p))}
+function path(p,c,w,dash=[]){g.setLineDash(dash);g.strokeStyle=c;g.lineWidth=w;g.lineJoin=g.lineCap='round';g.stroke(new Path2D(p));g.setLineDash([])}
 function at(x,y,a,f){g.save();g.translate(x,y);g.rotate(a);f();g.restore()}
 function local(f){at(747,110,angle,f)}
 const grass='#92c65d',grass2='#85bb5a',pave='#e5d7b8',curb='#ede3c9',ash='#646f7a',ink='#273644'
@@ -432,7 +432,7 @@ function drive(...ps){cityRoads.push(routeLine('service',1,...ps))}
 // North of Gazoprovod and the station
 drive([-43,-710],[-49,-975],[860,-926],[845,-659])
 drive([1610,-616],[1770,-607],[1770,-419])
-drive([1093,-645],[1067,-195],[1583,-167])
+drive([1093,-645],[1067,-195],[1594,-167])
 drive([1417,-627],[1350,-179])
 // Western industrial blocks
 drive([-802,39],[-503,229],[60,189],[253,16])
@@ -515,6 +515,7 @@ function drawTrain(t){
    let y=dir===1?travel:1610-travel
    for(let j=0;j<7;j++){
      let py=y-dir*j*103
+     if(Math.abs(py-cy)>hiddenRadius()+60)continue
      at(railX(py)+dir*50,py,Math.atan(.049),()=>{
        rect(-14,-51,28,102,ink);rect(-12,-49,24,98,'#de4f39')
        rect(-10,-47,20,94,'#e9ebdc');rect(-8,-44,16,88,'#b6c4ca')
@@ -551,25 +552,145 @@ function bus(x,y,a){
  })
 }
 const districtParking=[]
+// A single junction table for paint, priority and traffic.
+const network=[motorway,gas,brick,proj,...access,...cityRoads.slice(3)]
+const gapXY=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y)
+function closestNode(r,q){
+ let best=r.nodes[0],d=Infinity
+ for(const n of r.nodes){const l=(n.x-q.x)**2+(n.y-q.y)**2;if(l<d){best=n;d=l}}
+ return best
+}
+const joins=[]
+function addJoin(q,r,other){
+ let j=joins.find(j=>gapXY(j,q)<31)
+ if(!j){j={x:q.x,y:q.y,legs:[],roads:new Map()};joins.push(j)}
+ for(const road of [r,other])if(!j.roads.has(road))j.roads.set(road,closestNode(road,j).s)
+}
+for(const [i,r] of network.entries())for(const b of network.slice(i+1)){
+ for(const [a,c] of [[r,b],[b,r]])for(const p of [a.nodes[0],a.nodes.at(-1)]){
+  const n=closestNode(c,p)
+  if(gapXY(n,p)<(c===motorway?31:12))addJoin(c===motorway||n.s>10&&n.s<c.len-10?n:p,r,b)
+ }
+}
+addJoin(closestNode(proj,gas.atDistance(1490)),gas,proj)
+for(const r of cityRoads.slice(3)){
+ for(const n of r.nodes.filter((_,i)=>i%2===0)){
+  for(const b of [gas,brick,proj])if(!joins.some(j=>j.roads.has(b)&&j.roads.has(r))){
+   const q=closestNode(b,n);if(gapXY(n,q)<5)addJoin(q,r,b)
+  }
+ }
+}
+const priority=r=>r===motorway?5:r===gas||r===brick?4:r===proj?3:r===ring||r===west||r===east?2:r.name==='service'?0:1
+for(const j of joins){
+ for(const [r,s] of j.roads)for(const dir of [-1,1]){
+  if((dir>0?r.len-s:s)<32)continue
+  const p=r.atDistance(s+dir*24),a=r.atDistance(s+dir*6).a+(dir<0?PI:0)
+  j.legs.push({r,s,dir,a,w:r.width/2})
+ }
+ j.legs.sort((a,b)=>a.a-b.a)
+ j.main=Math.max(...j.legs.map(l=>priority(l.r)))
+ j.radius=Math.max(...j.legs.map(l=>l.w))+17
+}
+const extraCrossings=[]
+function paintCrossing(r,s){
+ const v=r.atDistance(s),w=r.width/2
+ extraCrossings.push([r,s])
+ at(v.x,v.y,v.a,()=>{
+  for(const k of [-1,1]){
+   for(let y=3;y<w-1;y+=6)if(r!==motorway||y>5)rect(-8,k*y-1.6,16,3.2,'#fcf5d9')
+   const y=k*(w+5),x=k*13
+   rect(-8,y-2,16,4,'#f3c65a')
+   for(let i=-7;i<8;i+=2)oval(i,y,.55,.55,'#ffe6a0')
+   rect(x-4,y-4,8,8,'#dced55');rect(x-3,y-3,6,6,'#226794')
+   poly([x,y-2.8,x-2.8,y+2.5,x+2.8,y+2.5],'white')
+  }
+  if(r===motorway){
+   rect(-13,-5,26,10,'#d2d0bd');rect(-8,-5,16,10,'#9ca4a0')
+   for(const k of [-1,1])rect(k*7-1,-5,2,10,'#efbf4d')
+  }
+ })
+}
+function paintNetwork(){
+ const white='#f6efd9'
+ for(const r of network){
+  if(access.includes(r))continue
+  const w=r.width/2
+  const breaks=joins.filter(j=>j.roads.has(r)).map(j=>{
+   const s=j.roads.get(r),h=Math.max(...j.legs.filter(l=>l.r!==r).map(l=>l.w),9)+14
+   return [s-h,s+h]
+  }).sort((a,b)=>a[0]-b[0])
+  let from=0
+  for(const [to,end] of [...breaks,[r.len,r.len]]){
+   if(to>from+4){
+    for(const sign of [-1,1]){
+     line(offsetPath(r,from,to,sign*(w-2)),white,r.name==='service'?.8:1.3)
+     if(r===gas||r===motorway)line(offsetPath(r,from,to,sign*(r===gas?18:27)),white,1.55,[13,12])
+    }
+    if(r!==motorway&&r.name!=='service')line(offsetPath(r,from,to,0),white,1.6,[15,10])
+   }
+   from=Math.max(from,end)
+  }
+ }
+ for(const j of joins){
+  if(j.legs.length<2)continue
+  const hwy=j.roads.has(motorway)
+  const arcs=[]
+  for(let i=0;i<j.legs.length;i++){
+   const l=j.legs[i],b=j.legs[(i+1)%j.legs.length]
+   const a=l.a,ang=(b.a-a+2*PI)%(2*PI)
+   if(ang<.48||ang>PI-.12)continue
+   const x=(b.w+l.w*Math.cos(ang))/Math.sin(ang),y=l.w
+   const d=hwy?17:j.main>=3?13:8
+   if(x>105||x< -20)continue
+   arcs.push([l,x,y,ang,d])
+  }
+  for(const [l,x,y,ang,d] of arcs)at(j.x,j.y,l.a,()=>{
+   const u=Math.cos(ang),v=Math.sin(ang)
+   const arc='M'+(x+d)+' '+y+' Q '+x+' '+y+' '+(x+d*u)+' '+(y+d*v)
+   path(arc,'#8e948c',9);path(arc,'#e5dcc6',7)
+   g.fillStyle=ash;g.fill(new Path2D(arc+' L '+(x+d*u+4*v)+' '+(y+d*v-4*u)+' L 0 0 L '+(x+d)+' '+(y-4)+' Z'))
+   path(arc,'#49545a',1.4)
+  })
+  for(const l of j.legs){
+   const other=Math.max(...j.legs.filter(x=>x.r!==l.r).map(x=>x.w),9)
+   const stop=other+(hwy?19:13)
+   at(j.x,j.y,l.a,()=>{
+    if(l.r!==motorway&&l.r!==ring&&l.r.name!=='service'&&j.main>=3)rect(0,-l.w+1,stop,2*l.w-2,ash)
+    if(priority(l.r)<j.main){
+     const w=l.w
+     for(let t=-w+3;t<-1;t+=4)poly([stop,t-1.4,stop,t+1.4,stop+2.6,t],white)
+     const x=stop+6,y=-w-5
+     poly([x-5,y,x+4,y-5,x+4,y+5],'#ce4439');poly([x-2,y,x+2.5,y-2.6,x+2.5,y+2.6],'white')
+    }
+   })
+  }
+  if(hwy){
+   const a=motorway.atDistance(j.roads.get(motorway)).a-PI/2
+   const w=Math.max(...j.legs.filter(l=>l.r!==motorway).map(l=>l.w))
+   at(j.x,j.y,a,()=>{
+    rect(-49,-w-12,98,2*w+24,ash)
+    for(const k of [-1,1]){
+     const y=k*(w+11)
+     oval(0,y,5,6,'#ddd8c0');oval(0,y,3,4,'#91b458')
+     line([k*27,-w-12,k*27,w+12],white,1.2,[4,7])
+    }
+    if(j.roads.has(ring)||j.roads.has(brick)||j.roads.has(gas)){
+     path('M-56 4 Q-26 11 -26 38',white,1.3,[4,5])
+     path('M-56 4 Q16 17 16 -39',white,1.3,[4,5])
+    }
+   })
+  }
+ }
+ for(const [r,s] of [[gas,gas.len-126],[gas,gas.len-2010],[brick,brick.len-137],[brick,brick.len-979],[proj,112],[proj,proj.len-655],[brick,1280],[gas,680],[gas,2350],[proj,920]])paintCrossing(r,s)
+ for(const y of [345,-356,-545,2260,1220])paintCrossing(motorway,closestNode(motorway,{x:1580,y}).s)
+}
+
 function districtDetails(){
  districtParking.length=0
- for(const r of [gas,brick,proj]){
-   const divider=r===brick?offsetPath(r,0,r.len-58,0):r.points
-   line(divider,'#fff1c4',2.4,[17,16])
-   if(r===gas)for(let d of [-18,18])line(offsetPath(r,0,r.len,d),'#f8ebd3',1.5,[13,15])
- }
- for(let [r,d] of [[gas,gas.len-115],[gas,gas.len-1745],[gas,gas.len-1990],[brick,brick.len-129],[brick,brick.len-915],[proj,101],[proj,proj.len-654]]){
-   crossing(r,d)
-   let p=r.atDistance(d,r.width/2+7)
-   at(p.x,p.y,0,()=>{rect(-2,-27,4,27,ink);rect(-5,-33,10,22,ink)
-    for(let i=0;i<3;i++)oval(0,-29+7*i,2.4,2.4,['#fd6c43','#e7c050','#65de7c'][i])})
- }
  for(let [x,y,a] of [[119,-656,.056],[553,-632,.056],[1678,-817,1.604],[-186,-788,.274]])busStop(x,y,a)
- bus(134,-680,.056);bus(478,-704,PI+.056);bus(1653,-859,-1.538);bus(-931,230,-1.029)
  for(let r of [gas,proj])for(let s=70;s<r.len-50;s+=105+rand()*94){
    if(r===gas&&s>1450&&s<1900)continue
-   let side=rand()<.5?1:-1,p=r.atDistance(s,side*(r===gas?9:10))
-   car(p.x,p.y,p.a+(side===1?0:PI),pick(paints))
+   rand();pick(paints)
  }
  for(let [x,y,a,n] of [[-657,297,.55,6],[-967,990,.55,8],[473,-270,.55,5],[717,-736,.057,7],[290,-604,.056,8],[849,-574,.07,6],[1150,-590,.056,7],[1504,-101,.1,4],[214,824,.30,7],[-9,1243,.55,6],[405,1774,.26,4],[832,1861,.43,5],[945,2196,.42,8],[335,2164,.42,6],[751,1512,-.12,4],[-1412,-422,.56,8],[-1332,102,.55,6],[1116,-876,.05,12],[-408,987,.54,7],[93,1144,.28,4]]){
    for(let i=0;i<n;i++){
@@ -702,18 +823,12 @@ function drawStreets(){
  const avenues=[gas,brick,proj,...access,motorway]
  // Less contrast on minor streets keeps the courtyard in focus.
  for(const [color,padding] of [['#dcd7bf',7],['#8d9695',0]]){
-   for(const r of cityRoads)if(r.name==='service')line(r.points,color,r.width+padding)
+   for(const r of cityRoads)if(r.name==='service')line(r.points,padding?color:ash,r.width+padding)
  }
  for(const [color,padding] of [['#68845c',22],[curb,19],['#c8c4ac',15],['#505d67',5],[ash,0]]){
-   for(const r of avenues)line(r.points,color,r.width+padding)
+   for(const r of avenues)line(r.points,padding?color:ash,r.width+padding)
  }
  line(motorway.points,'#53636c',10);line(motorway.points,'#92b65e',6)
- for(let off of [-46,-27,27,46]){
-   // Leave the curb line open at the two main intersections.
-   const spans=off===46?[[0,630],[740,3590],[3680,motorway.len]]:[[0,motorway.len]]
-   for(const [a,b] of spans)line(offsetPath(motorway,a,b,off),'#eee8d1',2,Math.abs(off)<40?[17,15]:[])
- }
-
  districtDetails()
  details()
  // Keep the original courtyard palette and planting independent of district traffic.
@@ -1157,45 +1272,6 @@ function bake(){
 bake()
 
 </script><script>
-function movingLane(points,offsets){
- const legs=points.slice(1).map(([x,y],i)=>{
-   const [X,Y]=points[i],len=Math.hypot(x-X,y-Y),u=(x-X)/len,v=(y-Y)/len
-   const d=Array.isArray(offsets)?offsets[i]:offsets
-   return {x:X-v*d,y:Y+u*d,u,v,len}
- })
- const step=(p,d)=>[p.x+p.u*d,p.y+p.v*d]
- const commands=[step(legs[0],0)]
- for(let i=1;i<legs.length;i++){
-   const a=legs[i-1],b=legs[i]
-   const s=((b.x-a.x)*b.v-(b.y-a.y)*b.u)/(a.u*b.v-a.v*b.u)
-   const [x,y]=step(a,s),radius=26
-   commands.push([x-radius*a.u,y-radius*a.v],
-     [x-radius*a.u/3,y-radius*a.v/3,x+radius*b.u/3,y+radius*b.v/3,x+radius*b.u,y+radius*b.v])
- }
- commands.push(step(legs.at(-1),legs.at(-1).len))
- return routeLine('traffic',1,...commands)
-}
-const [northEdge,bend,southEdge]=highwayAxis
-const flows=[
- [movingLane([...brickAxis,southEdge],[12,12,12,34]),.043,295],
- [movingLane([northEdge,bend,...brickAxis.slice().reverse()],[34,34,12,12,12]),.047,315],
- [movingLane(highwayAxis,16),.055,505],
- [movingLane(highwayAxis.slice().reverse(),16),.052,495],
- [movingLane(highwayAxis.slice().reverse(),36),.049,540]
-]
-function drawTraffic(t,scale){
- const halfW=Math.hypot(W*.5,H*.57)/scale+24,halfH=halfW
- for(const [index,[path,speed,spacing]] of flows.entries()){
-   const count=Math.round(path.len/spacing)
-   for(let i=0;i<count;i++){
-     const phase=(i+.18*Math.sin(i*37+index))*path.len/count+index*137
-     const {x,y,a}=path.atDistance((phase+speed*t+path.len)%path.len)
-     if(Math.abs(x-cx)>halfW||Math.abs(y-cy)>halfH)continue
-     car(x,y,a,night?'#536388':paints[(i*7+index*3)%paints.length])
-   }
- }
-}
-
 </script><script>
 // Route distances and vehicle dimensions use the map's own units.
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a))
@@ -1282,6 +1358,7 @@ function collision(p){
  for(let [i,body] of bodies(p).entries()){
    for(let b of fixed)if(hit(body,b))return {body,b,label:(mode===3&&ride?fleet[ride].name:i?'Полуприцеп':'Тягач')+' · '+b.kind.toLowerCase()}
    if(mode===3){
+     if(localTraffic.hits(body))return {body,label:"ДТП"}
      const u=Math.abs(Math.cos(body.a)),v=Math.abs(Math.sin(body.a))
      const x=body.l*u+body.w*v,y=body.l*v+body.w*u
      if(body.x-x<limits[0]||body.x+x>limits[2]||body.y-y<limits[1]||body.y+y>limits[3])return {body,label:'Граница карты'}
@@ -1891,7 +1968,7 @@ function render(t){
  const x0=Math.max(limits[0],Math.floor(cx)-radius),y0=Math.max(limits[1],Math.floor(cy)-radius)
  const w=Math.min(limits[2],Math.ceil(cx)+radius)-x0,h=Math.min(limits[3],Math.ceil(cy)+radius)-y0
  ctx.drawImage(map,x0-limits[0],y0-limits[1],w,h,x0,y0,w,h)
- if(mode!==5)drawTraffic(t,scale)
+ localTraffic.draw(radius+25)
  if(cx+radius>1680)drawTrain(t)
  const range=radius+22
  for(const p of parked)if(Math.abs(p.x-cx)<range&&Math.abs(p.y-cy)<range){
@@ -1923,7 +2000,7 @@ function reset(){
  if(state==='menu')return
  sound.quiet()
  travelled=0;radarMode=-1;parkingPan=0
- clearKeys();historyLog=[];practice=false;rig=pose();camera=rig.a;elapsed=0;crash=null
+ clearKeys();historyLog=[];practice=false;rig=pose();localTraffic.reset();camera=rig.a;elapsed=0;crash=null
  state='ready';$('intro').hidden=false;$('shade').hidden=true
  if(mode===4){startParking();begin()}else if(mode===5)towing.start()
 }
@@ -1982,6 +2059,7 @@ function finishRun(){
 }
 function update(dt){
  if(state!=='play')return
+ localTraffic.update(dt)
  if(mode===5)return towing.tick(dt)
  if(mode===4)return driveParking(dt)
  if(!rig.v&&!held('gas')&&!held('back')&&!elapsed)return
@@ -2037,25 +2115,13 @@ function paintDepot(){
  for(const x of [1775,1797])for(let y=-673;y< -625;y+=22){
   oval(x+3,y+4,9,10,'#59634a66');oval(x,y,9,9,'#527e51');oval(x-2,y-2,6,6,'#87aa55')
  }
+ paintNetwork()
  // Restore breaks in the median at the courtyard exit and depot drive.
  const axis=y=>1632-(y+1300)*112/3410
- for(const y of [-618,-288,407,2340]){
-  const x=y===2340?brickAxis.at(-1)[0]:axis(y)
-  at(x,y,y===2340?.2:.033,()=>{
-   rect(-49,-29,98,58,ash)
-   for(const k of [-1,1]){rect(-5,k*29-2,10,4,'#f4eed6');rect(-3,k*29-1,6,2,'#202f39')}
-   for(let k=-40;k<=40;k+=20)rect(k,-.8,7,1.6,'#fff6d5')
-  })
- }
- for(let y of [351,-351,-564]){
-  const x=axis(y)
-  at(x,y,.033,()=>{
-   for(let i=-44;i<45;i+=6)if(Math.abs(i)>5)rect(i,-8,3,16,'#fff3ce')
-   for(let i of [-54,54]){
-    rect(i-4,-6,8,12,ink);rect(i-3,-5,6,10,'#2e85c4');poly([i-3,4,i,-3,i+3,4],'white')
-   }
-  })
- }
+ at(axis(-288),-288,.033,()=>{
+  rect(-49,-32,98,64,ash)
+  for(const k of [-1,1]){oval(0,k*32,5,6,curb);oval(0,k*32,3,4,'#88ad52')}
+ })
  for(let y=-505;y<320;y+=90){
   const x=axis(y)
   for(const d of [-1,1]){
@@ -2092,37 +2158,8 @@ const towing=(()=>{
   const b=atBed()
   return targets.filter(p=>distP(p,b)<34&&Math.abs((p.x-b.x)*Math.cos(rig.a)+(p.y-b.y)*Math.sin(rig.a))<23).sort((a,c)=>distP(a,b)-distP(c,b))[0]
  }
- const stream=[]
- function populate(){
-  stream.length=0
-  for(const [r,dir,off,speed] of [[motorway,1,19,67],[motorway,-1,-19,74],[brick,1,12,49],[brick,-1,-12,55]]){
-   for(let s=140+Math.random()*140;s<r.len-140;s+=515){
-    const p=r.atDistance(s,off)
-    stream.push({r,s,dir,off,speed,v:speed,color:randomItem(paints),car:{...p,a:p.a+(dir<0?PI:0),l:12,w:6}})
-   }
-  }
- }
- function moveStream(dt){
-  const player=box(rig)
-  for(const d of stream){
-   const {r,dir,off}=d
-   let s=d.s+dir*dt*Math.min(d.speed,d.v+dt*34)
-   if(s<0||s>r.len){
-    if(distP(d.car,rig)<Math.hypot(W,H)/scale*.62+60)continue
-    s=dir>0?0:r.len
-    if(distP(r.atDistance(s),rig)<Math.hypot(W,H)/scale*.62+60)continue
-   }
-   const p=r.atDistance(s,off)
-   const q={...p,a:p.a+(dir<0?PI:0),l:12,w:6}
-   const gap={...q,...move(q,q.a,6),l:18}
-   if(hit(gap,player)||stream.some(o=>o!==d&&Math.abs(o.car.y-q.y)<48&&hit(gap,o.car))){
-    d.v=0;continue
-   }
-   d.s=s;d.car=q;d.v=Math.min(d.speed,d.v+dt*34)
-  }
- }
  function start(){
-  populate()
+
   assigned=load=job=null;stored=[];clock=flash=bump=parkingPan=0;warning=''
   try{best=Number(localStorage.getItem(key))||0}catch{}
   parked=standardParking.map(p=>p.violation&&!p.r?{...p,...move(p,p.a+PI/2,4)}:p)
@@ -2173,7 +2210,7 @@ const towing=(()=>{
  }
  function tick(dt,real=dt){
   real=Math.min(duration-clock,real);clock=Math.min(duration,clock+real);elapsed=clock
-  if(dt)moveStream(dt)
+
   if(job){
    job.time+=real
    if(job.time+1e-7>=job.duration){
@@ -2190,7 +2227,7 @@ const towing=(()=>{
    rig.wheel+=clamp(steer-rig.wheel,-dt*5,dt*5)
    const ds=rig.v*dt,da=ds*rig.wheel*.041/(1+(rig.v/64)**2)
    const q={...move(rig,rig.a+da/2,ds),a:rig.a+da}
-   const blocked=ds&&(stream.some(d=>hit(box(q),d.car))||fixed.some(p=>Math.abs(p.x-q.x)<p.l+p.w+32&&Math.abs(p.y-q.y)<p.l+p.w+32&&hit(box(q),p)))
+   const blocked=ds&&(localTraffic.hits(box(q))||fixed.some(p=>Math.abs(p.x-q.x)<p.l+p.w+32&&Math.abs(p.y-q.y)<p.l+p.w+32&&hit(box(q),p)))
    const onRoad=p=>apron(p)||nearAsphalt(p.x,p.y,0)
    if(blocked||q.x<limits[0]+32||q.x>limits[2]-32||q.y<limits[1]+32||q.y>limits[3]-32||!onRoad(q)||!onRoad(move(q,q.a,Math.sign(ds)*14))){
     if(blocked&&elapsed>bump&&Math.abs(rig.v)>6){sound.fx('hit',Math.abs(rig.v));bump=elapsed+1}
@@ -2252,7 +2289,7 @@ const towing=(()=>{
   g.restore();g=old
  }
  function draw(range){
-  for(const d of stream)if(distP(d.car,rig)<range)compact(d.car,d.color)
+
   for(const p of stored)if(distP(p,rig)<range)car(p.x,p.y,p.a,p.color)
   if(assigned&&!job){
    const b=assigned,p=b.stop,c=aligned()?'#65ffb6':'#ffda44'
@@ -2305,6 +2342,104 @@ const towing=(()=>{
   }
  }
  return {start,tick,hud,draw,use,box,get count(){return stored.length},get destination(){return assigned},get cargo(){return load},get targets(){return targets}}
+})()
+
+const localRange=200*unitsPerMetre
+const hiddenRadius=()=>Math.hypot(W*.5,H*.57)/scale+55
+const canSpawn=q=>gapXY(q,rig)>hiddenRadius()&&gapXY(q,rig)<localRange-45
+const distant=q=>gapXY(q,rig)>Math.max(localRange,hiddenRadius())
+const localTraffic=(()=>{
+ const cars=[],people=[],roads=network.filter(r=>!access.includes(r))
+ const junctions=new Map(roads.map(r=>[r,joins.filter(j=>j.roads.has(r))]))
+ const laneOffset=r=>r===motorway?16:r.width*.24
+ function position(r,s,dir,off){
+  const q=r.atDistance(s,dir*off)
+  if(dir<0)q.a+=PI
+  return q
+ }
+ let timer=0,id=0,obstacles=[]
+ function reset(){cars.length=people.length=timer=id=0}
+ function hits(p){return cars.find(d=>hit(p,d.car))?.car||people.find(w=>hit(p,w))}
+ function populate(){
+  obstacles=[...new Set([...fixed,...districtParking])].filter(b=>gapXY(b,rig)<localRange+b.l+b.w+120)
+  for(const list of [cars,people])for(let i=list.length-1;i>=0;i--)if(distant(list[i].car||list[i]))list.splice(i,1)
+  for(const [r,s] of extraCrossings){
+   if(!canSpawn(r.atDistance(s))||people.some(w=>w.r===r&&w.s===s))continue
+   const off=r.width/2+5
+   people.push({...r.atDistance(s,off),r,s,off,dir:-1,l:2,w:2,wait:Math.random()*12,color:randomItem(['#ffb842','#ff7365','#5998ec'])})
+  }
+  for(const r of roads)for(const dir of [-1,1]){
+   if(r.name==='service'&&(dir<0||cars.some(d=>d.r===r)))continue
+   for(let s=75+Math.random()*180;s<r.len-60;s+=r===motorway?155:230){
+    if(cars.length>=36)return
+    const off=r===motorway&&Math.random()<.5?36:laneOffset(r)
+    const car={...position(r,s,dir,off),l:11,w:5.2}
+    if(!canSpawn(car)||junctions.get(r).some(j=>gapXY(j,car)<j.radius+24)||cars.some(d=>gapXY(d.car,car)<(d.dir===dir?115:32))||obstacles.some(p=>hit(car,p)))continue
+    cars.push({r,s,dir,off,car,id:++id,color:randomItem(paints),v:28,pace:.82+Math.random()*.24})
+    if(r.name==="service")break
+   }
+  }
+ }
+ function plan(d){
+  const {r,s,dir}=d
+  let near=Infinity
+  d.j=null
+  for(const j of junctions.get(r)){
+   const delta=(j.roads.get(r)-s)*dir
+   if(delta>0&&delta<near){near=delta;d.j=j}
+  }
+  if(!d.j)return
+  const j=d.j
+  d.enter=j.roads.get(r)-dir*j.radius
+  const exits=j.legs.filter(l=>l.r!==r&&roads.includes(l.r)&&l.r.name!=='service')
+  d.turn=exits.length&&(near+25>=(dir>0?r.len-s:s)||d.off<30&&Math.random()<.2)?randomItem(exits):null
+ }
+ function update(dt){
+  timer-=dt;if(timer<=0){populate();timer=.35}
+  const player=mode===4?[playerBox()]:bodies(rig)
+  const blocked=q=>player.some(p=>hit(q,p))||mode===4&&yard.drivers.some(d=>hit(q,d.car))
+  for(const w of people){
+   if((w.wait-=dt)>0)continue
+   const off=w.off+w.dir*dt*8,q={...w.r.atDistance(w.s,off),l:2,w:2}
+   if(blocked(q)||cars.some(d=>hit(q,d.car)))continue
+   Object.assign(w,q,{off})
+   if(Math.abs(off)>=w.r.width/2+5){w.wait=6+Math.random()*12;w.dir*=-1}
+  }
+  for(const d of cars){
+   if(d.j===undefined)plan(d)
+   const j=d.j,dist=j?(d.enter-d.s)*d.dir:Infinity
+   if(j&&dist<16&&dist>=0&&cars.some(o=>o!==d&&gapXY(o.car,j)<j.radius+52&&
+     (o.cross===j||o.j===j&&(priority(o.r)>priority(d.r)||priority(o.r)===priority(d.r)&&o.id<d.id&&o.r!==d.r)))){
+    d.v=0;continue
+   }
+   if(j&&dist<=0){
+    d.cross=j;d.j=null
+    if(d.turn){
+     const {r,s,dir}=d.turn,off=laneOffset(r),target=s+dir*j.radius
+     const z=position(r,target,dir,off),p=d.car,a=move(p,p.a,j.radius*.64),b=move(z,z.a,-j.radius*.64)
+     d.curve=routeLine('turn',1,[p.x,p.y],[a.x,a.y,b.x,b.y,z.x,z.y])
+     d.progress=0;d.after={r,s:target,dir,off}
+    }
+   }
+   if(d.cross&&!d.curve&&(d.s-d.cross.roads.get(d.r))*d.dir>0&&gapXY(d.car,d.cross)>d.cross.radius+2){d.cross=null;d.j=undefined}
+   const speed=Math.min(d.v+dt*25,(d.curve?30:d.r===motorway?77:d.r.name==='service'?24:51)*d.pace)
+   const s=d.s+d.dir*dt*speed
+   if(!d.curve&&(s<14||s>d.r.len-14)){d.v=0;continue}
+   const v=d.curve?d.curve.atDistance(Math.min(d.curve.len,d.progress+speed*dt)):position(d.r,s,d.dir,d.off)
+   const q={...v,l:11,w:5.2},probe={...q,...move(q,q.a,4+speed*.13)}
+   if(blocked(probe)||blocked(q)||cars.some(o=>o!==d&&(hit(probe,o.car)||hit(q,o.car)))||people.some(w=>hit(probe,w)||hit(q,w))||obstacles.some(p=>Math.abs(p.x-q.x)<p.l+p.w+18&&hit(q,p))){d.v=0;continue}
+   d.v=speed;d.car=q
+   if(!d.curve)d.s=s
+   else if((d.progress+=speed*dt)>=d.curve.len){Object.assign(d,d.after);d.curve=null;d.cross=null;d.j=undefined}
+  }
+ }
+ function draw(range){
+  for(const d of cars)if(gapXY(d.car,rig)<range)compact(d.car,d.color)
+  for(const w of people)if(gapXY(w,rig)<range)at(w.x,w.y,w.a,()=>{
+   oval(1,1,3,2,'#0004');oval(0,0,3,2,w.color);oval(0,0,1.55,1.55,'#68422b')
+  })
+ }
+ return {cars,people,reset,hits,draw,update}
 })()
 
 function frame(t){
@@ -2382,13 +2517,20 @@ const yard=(()=>{
   for(const n of r.nodes)if(distP(n,q)<distP(node,q))node=n
   return node.s
  }
+ const junctionExit=nearest(motorway,ring.atDistance(ring.len))
  const junction=nearest(brick,south.atDistance(south.len))
  const exits=[inner,outer].map(r=>nearest(ring,r.atDistance(r.len)))
  const end=d=>d.r===ring&&d.job!=='exit'?exits[d.branch]:d.r===brick?junction:sign(d.r)>0?d.r.len:0
  const direction=r=>r===brick?1:sign(r)
  const nextRoad=d=>d.r===brick?south:d.r===south||d.r===east?west:d.r===west?ring:d.r===ring?(d.job==='exit'?motorway:d.branch?outer:inner):d.r===motorway?null:east
  function pointOn(r,s){
-  const q=r.atDistance(s)
+  if(r===ring&&s>r.len-42){
+   const a=r.atDistance(r.len-42),u=(s-r.len+42)/42
+   const b=motorway.atDistance(junctionExit+31,16)
+   const c=move(a,a.a,41),v=1-u
+   return {x:v*v*a.x+2*v*u*c.x+u*u*b.x,y:v*v*a.y+2*v*u*c.y+u*u*b.y,a:Math.atan2(v*(c.y-a.y)+u*(b.y-c.y),v*(c.x-a.x)+u*(b.x-c.x))}
+  }
+  const q=r.atDistance(s,r===motorway?16:0)
   if(direction(r)<0)q.a+=PI
   return q
  }
@@ -2408,10 +2550,10 @@ const yard=(()=>{
   try{localStorage.setItem(recentKey,JSON.stringify(recent))}catch{}
  }
  function release(first){
-  const count=first?(Math.random()<.5?2:3):Math.min(8-open.length,open.length<4?2:Math.random()<.76?1:2)
+  const count=first?(Math.random()<.5?2:3):Math.min(8-open.filter(o=>!distant(o.p)).length,open.length<4?2:Math.random()<.76?1:2)
 
   for(let i=0;i<count;i++){
-   const options=lot.filter(p=>p.occupied&&(p.road!==south||open.filter(o=>o.p.road===south).length<2)&&p.until<=elapsed&&distP(p,rig)>(first?120:90)*unitsPerMetre&&(!first||p.road!==south)&&
+   const options=lot.filter(p=>p.occupied&&canSpawn(p)&&(p.road!==south||open.filter(o=>o.p.road===south).length<2)&&p.until<=elapsed&&distP(p,rig)>(first?120:90)*unitsPerMetre&&(!first||p.road!==south)&&
     !drivers.some(d=>distP(d.car,p)<105)&&!walkers.some(w=>distP(w,p)<24)&&(!first||open.every(o=>distP(o.p,p)>250)))
    let pool=options.filter(p=>!recent.includes(p.id))
    if(!pool.length)pool=options
@@ -2447,9 +2589,26 @@ const yard=(()=>{
    grid.get(k).add(p)
   }
   for(const [k,v] of grid)grid.set(k,[...v])
-  for(const [r,s] of [[west,685],[west,200],[ring,310],[ring,940],[inner,370],[east,260]])newDriver('seek',r,s+randRange(-50,50))
-  const taxi=newDriver('taxi',outer,480);taxi.stopAt=250
+ }
+ function activate(){
+  for(let i=walkers.length-1;i>=0;i--)if(distant(walkers[i]))walkers.splice(i,1)
+  for(let i=drivers.length-1;i>=0;i--)if(!drivers[i].p&&distant(drivers[i].car))drivers.splice(i,1)
+  if(elapsed>4&&drivers.filter(d=>d.job!=='exit').length<7){
+   const choices=[]
+   for(const r of access)for(let s=65+Math.random()*60;s<r.len-70;s+=85){
+    if(r===ring&&s>Math.min(...exits)-30)continue
+    const q=pointOn(r,s)
+    if(canSpawn(q)&&!drivers.some(d=>distP(q,d.car)<100)&&!open.some(o=>distP(q,o.p)<60)&&!nearPark({...q,l:11,w:5.3}))choices.push([r,s])
+   }
+   if(choices.length){
+    const [r,s]=randomItem(choices)
+    const taxi=direction(r)<0&&s>150&&!drivers.some(d=>d.job==='taxi')
+    const d=newDriver(taxi?'taxi':'seek',r,s)
+    if(taxi)d.stopAt=s-100
+   }
+  }
   for(const [i,[r,s]] of zebras.entries()){
+   if(!canSpawn(r.atDistance(s))||walkers.some(w=>w.r===r&&w.s===s))continue
    for(let j=0;j<2;j++){
     const kind=j===0?'adult':i%3===0?'bike':'child'
     const w={kind,r,s,side:j?1:-1,wait:randRange(5,32)+j*12,walk:0,l:kind==='bike'?4:2,w:1.9,color:randomItem(['#fd7255','#ffc547','#658aff','#64dfbc']),a:0}
@@ -2530,6 +2689,8 @@ const yard=(()=>{
   if(d.stopUntil>elapsed)return true
   if(d.target&&(!open.includes(d.target)||d.target.owner))d.target=null
   if(d.job==='taxi'&&d.stopAt&&d.s<=d.stopAt){d.stopUntil=elapsed+randRange(10,30);d.stopAt=0;return true}
+  if(d.job==='exit'&&d.r===ring&&d.s>ring.len-63&&d.s<ring.len-58&&localTraffic.cars.some(o=>o.r===motorway&&o.dir>0&&o.s>junctionExit-112&&o.s<junctionExit+46))return false
+  if((d.r===south||d.r===east)&&distP(d.car,west.atDistance(west.len))<58&&drivers.some(o=>o!==d&&(o.r===east||o.r===south)&&o.r!==d.r&&distP(o.car,west.atDistance(west.len))<58&&(distP(o.car,west.atDistance(west.len))<distP(d.car,west.atDistance(west.len)))))return false
   const dir=direction(d.r),p=d.target?.p
   const goal=p?p.s-dir*(p.parallel?21:17):end(d)
   const left=(goal-d.s)*dir
@@ -2555,7 +2716,7 @@ const yard=(()=>{
   const probe={...q,...ahead}
   if(drivers.some(o=>o!==d&&o.p&&o.r===d.r&&o.job==='exit'&&(o.p.s-d.s)*dir>=0&&Math.abs(o.p.s-d.s)<53))return false
   if(walkers.some(w=>w.r===d.r&&w.walk>0&&(w.s-d.s)*dir>16&&(w.s-d.s)*dir<29))return false
-  if(blocked(d,q)||hit(probe,playerBox())||drivers.some(o=>o!==d&&hit(probe,o.car))||walkers.some(w=>hit(probe,w))||nearPark(q))return false
+  if(localTraffic.hits(probe)||blocked(d,q)||hit(probe,playerBox())||drivers.some(o=>o!==d&&hit(probe,o.car))||walkers.some(w=>hit(probe,w))||nearPark(q))return false
   if(distP(q,v)<1.5)d.s=s
   d.car=q;d.speed=speed
   return true
@@ -2564,14 +2725,7 @@ const yard=(()=>{
   pedestrians(dt)
   if(elapsed>=next){release(!turnover++);next=elapsed+randRange(5,11)}
   if(elapsed>=entry){
-   entry=elapsed+2
-   const q=brick.atDistance(junction-1250)
-   if(!drivers.some(d=>d.r===brick||d.r===south)&&distP(q,rig)>Math.hypot(W/2,H*.57)/scale+90&&!drivers.some(d=>distP(d.car,q)<100)){
-    if(drivers.filter(d=>d.job==='seek').length<6)newDriver('seek',brick,junction-1250)
-    else if(!drivers.some(d=>d.job==='taxi')){
-     const d=newDriver('taxi',brick,junction-1250);d.stopAt=randRange(220,430)
-    }
-   }
+   entry=elapsed+.55;activate()
   }
   clock-=dt
   const think=clock<=0;if(think)clock=.18
@@ -2640,7 +2794,7 @@ function driveParking(dt){
  const q={...move(rig,rig.a+da/2,ds),a:rig.a+da,l:f.l,w:f.w}
  const onRoad=nearAsphalt(q.x,q.y,-2)||lot.some(p=>Math.abs(q.x-p.x)<20&&Math.abs(q.y-p.y)<20&&hit(q,p))
  const person=yard.walkers.find(w=>hit(q,w))
- const accident=person||lot.find(p=>p.occupied&&hit(q,p))||yard.drivers.find(d=>hit(q,d.car))?.car||districtParking.find(p=>hit(q,p))
+ const accident=person||localTraffic.hits(q)||lot.find(p=>p.occupied&&hit(q,p))||yard.drivers.find(d=>hit(q,d.car))?.car||districtParking.find(p=>hit(q,p))
  if(accident){
   sound.fx('hit',Math.abs(rig.v))
   state='crash';rig.v=0;hold=0;crash={b:accident}
