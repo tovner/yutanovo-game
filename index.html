@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Ютаново 3.4 • Дороги</title>
+<title>Ютаново 3.5 • Дороги</title>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
 :root{color:#fffdf1;--sun:#ffda4e;--pad:clamp(12px,2.4vmin,26px);--bg:#122431f5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
@@ -182,9 +182,9 @@ p{font-size:15px;line-height:1.5;color:#dbe5e7;margin:12px 0 19px}
 </div>
 <section id="garage" aria-label="Главное меню">
 <div id="art"><button id="openPlan"><svg viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17"/></svg>Карта ЖК</button><button id="menuSound" aria-label="Звук"></button><canvas id="skyline" aria-hidden="true"></canvas>
-<div id="wordmark"><strong>ЮТАНОВО</strong><span>ДВОР • МОСКВА • 3.4</span></div></div>
+<div id="wordmark"><strong>ЮТАНОВО</strong><span>ДВОР • МОСКВА • 3.5</span></div></div>
 <div id="select">
-<header><span>ЮТАНОВО 3.4</span><span class="live">● ЖИВОЙ ДВОР</span></header>
+<header><span>ЮТАНОВО 3.5</span><span class="live">● ЖИВОЙ ДВОР</span></header>
 <div id="home">
 <h2>Куда едем?</h2>
 <button class="choice next" id="m4"><em> P </em><span><b>Найти парковку</b><small>Успейте занять место раньше соседей</small></span><strong>→</strong></button>
@@ -431,7 +431,7 @@ const cityRoads=[gas,brick,proj]
 function drive(...ps){cityRoads.push(routeLine('service',1,...ps))}
 // North of Gazoprovod and the station
 drive([-43,-710],[-49,-975],[860,-926],[845,-659])
-drive([1610,-616],[1770,-607],[1770,-419])
+drive([1610,-616],[1738,-609],[1764,-608,1770,-600,1770,-577],[1770,-419])
 drive([1093,-645],[1067,-195],[1594,-167])
 drive([1417,-627],[1350,-179])
 // Western industrial blocks
@@ -439,15 +439,15 @@ drive([-802,39],[-503,229],[60,189],[253,16])
 drive([340,-688],[293,-381],[163,-155],[253,16],[570,-49])
 drive([-198,207],[-217,465],[-473,706])
 drive([-198,207],[314,531])
-drive([-865,1134],[-830,950],[-621,603])
+drive([-865,1134],[-812,1040],[-782,984,-770,954,-745,895],[-621,603])
 // Separate approaches to the blocks either side of the school
 drive([216,1740],[385,1156],[618,1206])
 drive([855,2069],[1318,1180],[1550,1192])
 // South of Kirpichnye Vyemki
-drive([-647,1256],[-1000,1135],[-1500,1890])
+drive([-647,1256],[-708,1366],[-776,1494,-818,1498,-834,1570],[-849,1640,-951,1648,-1040,1674],[-1500,1890])
 drive([-306,1447],[-575,1940])
 drive([610,1960],[558,2150],[240,2220],[-90,2140],[-177,2480])
-drive([910,2093],[810,2275],[1440,2537])
+drive([1068,2162],[1012,2288],[1440,2537])
 const roadCells=new Map()
 for(const r of [...cityRoads,...access,motorway]){
  for(let p of r.nodes){
@@ -634,11 +634,18 @@ function paintNetwork(){
  for(const j of joins){
   if(j.legs.length<2)continue
   const hwy=j.roads.has(motorway)
+  // Restore the asphalt across the entire width of the main sidewalk.
+  for(const l of j.legs){
+   if(l.r===motorway)continue
+   const length=Math.max(...j.legs.map(b=>b.w))+16
+   const end=l.r.atDistance(l.s+l.dir*length)
+   line([j.x,j.y,end.x,end.y],ash,l.w*2,[],'butt')
+  }
   const arcs=[]
   for(let i=0;i<j.legs.length;i++){
    const l=j.legs[i],b=j.legs[(i+1)%j.legs.length]
    const a=l.a,ang=(b.a-a+2*PI)%(2*PI)
-   if(ang<.48||ang>PI-.12)continue
+   if(ang<.58||ang>PI-.12)continue
    const x=(b.w+l.w*Math.cos(ang))/Math.sin(ang),y=l.w
    const d=hwy?17:j.main>=3?13:8
    if(x>105||x< -20)continue
@@ -647,15 +654,16 @@ function paintNetwork(){
   for(const [l,x,y,ang,d] of arcs)at(j.x,j.y,l.a,()=>{
    const u=Math.cos(ang),v=Math.sin(ang)
    const arc='M'+(x+d)+' '+y+' Q '+x+' '+y+' '+(x+d*u)+' '+(y+d*v)
-   path(arc,'#8e948c',9);path(arc,'#e5dcc6',7)
-   g.fillStyle=ash;g.fill(new Path2D(arc+' L '+(x+d*u+4*v)+' '+(y+d*v-4*u)+' L 0 0 L '+(x+d)+' '+(y-4)+' Z'))
-   path(arc,'#49545a',1.4)
+   // Fill to both tangent points, retaining only the inner curb edge.
+   g.fillStyle=ash
+   g.fill(new Path2D(arc+' L 0 0 Z'))
+   g.strokeStyle='#505d67';g.lineWidth=1.6;g.lineCap='butt';g.stroke(new Path2D(arc))
   })
   for(const l of j.legs){
    const other=Math.max(...j.legs.filter(x=>x.r!==l.r).map(x=>x.w),9)
-   const stop=other+(hwy?19:13)
+   const stop=other+(hwy?19:16)
    at(j.x,j.y,l.a,()=>{
-    if(l.r!==motorway&&l.r!==ring&&l.r.name!=='service'&&j.main>=3)rect(0,-l.w+1,stop,2*l.w-2,ash)
+    
     if(priority(l.r)<j.main){
      const w=l.w
      for(let t=-w+3;t<-1;t+=4)poly([stop,t-1.4,stop,t+1.4,stop+2.6,t],white)
@@ -681,7 +689,7 @@ function paintNetwork(){
    })
   }
  }
- for(const [r,s] of [[gas,gas.len-126],[gas,gas.len-2010],[brick,brick.len-137],[brick,brick.len-979],[proj,112],[proj,proj.len-655],[brick,1280],[gas,680],[gas,2350],[proj,920]])paintCrossing(r,s)
+ for(const [r,s] of [[gas,gas.len-126],[gas,gas.len-2010],[brick,brick.len-137],[brick,brick.len-979],[proj,112],[proj,proj.len-655],[brick,1450],[gas,680],[gas,2350],[proj,920]])paintCrossing(r,s)
  for(const y of [345,-356,-545,2260,1220])paintCrossing(motorway,closestNode(motorway,{x:1580,y}).s)
 }
 
@@ -2110,8 +2118,10 @@ function paintDepot(){
  rect(1666,-686,154,135,'#d9d3bd')
  for(let x=1670;x<1815;x+=12)rect(x,-686,1,135,'#c5c0ac')
  for(let y=-682;y< -550;y+=12)rect(1666,y,154,1,'#c5c0ac')
- line([1600,-618,1700,-614,1700,-672,1644,-674,1617,-643],ash,28)
- busStop(1732,-652,PI/2)
+ const bayRoad=cityRoads[4]
+ for(const [color,width] of [['#888e86',29],[curb,26],[ash,bayRoad.width]])line(bayRoad.points,color,width)
+ line([1682,-612,1684,-646,1690,-663,1701,-663,1701,-614],ash,19)
+ busStop(1721,-661,PI/2)
  for(const x of [1775,1797])for(let y=-673;y< -625;y+=22){
   oval(x+3,y+4,9,10,'#59634a66');oval(x,y,9,9,'#527e51');oval(x-2,y-2,6,6,'#87aa55')
  }
@@ -2351,14 +2361,20 @@ const distant=q=>gapXY(q,rig)>Math.max(localRange,hiddenRadius())
 const localTraffic=(()=>{
  const cars=[],people=[],roads=network.filter(r=>!access.includes(r))
  const junctions=new Map(roads.map(r=>[r,joins.filter(j=>j.roads.has(r))]))
- const laneOffset=r=>r===motorway?16:r.width*.24
+ const laneOffset=r=>r===motorway?16:r.name==='service'?0:r.width*.24
+ // A local access lane needs a through road at its destination.
+ const feeds=new Map(),cooldown=new Map()
+ for(const r of roads.filter(r=>r.name==='service')){
+  const exits=junctions.get(r).filter(j=>j.legs.some(l=>roads.includes(l.r)&&l.r.name!=='service'))
+  if(exits.length)feeds.set(r,exits)
+ }
  function position(r,s,dir,off){
   const q=r.atDistance(s,dir*off)
   if(dir<0)q.a+=PI
   return q
  }
  let timer=0,id=0,obstacles=[]
- function reset(){cars.length=people.length=timer=id=0}
+ function reset(){cooldown.clear();cars.length=people.length=timer=id=0}
  function hits(p){return cars.find(d=>hit(p,d.car))?.car||people.find(w=>hit(p,w))}
  function populate(){
   obstacles=[...new Set([...fixed,...districtParking])].filter(b=>gapXY(b,rig)<localRange+b.l+b.w+120)
@@ -2369,14 +2385,21 @@ const localTraffic=(()=>{
    people.push({...r.atDistance(s,off),r,s,off,dir:-1,l:2,w:2,wait:Math.random()*12,color:randomItem(['#ffb842','#ff7365','#5998ec'])})
   }
   for(const r of roads)for(const dir of [-1,1]){
-   if(r.name==='service'&&(dir<0||cars.some(d=>d.r===r)))continue
+   if((cooldown.get(r)||0)>0)continue
+   if(r.name==='service'&&(!feeds.has(r)||cars.some(d=>d.r===r)))continue
    for(let s=75+Math.random()*180;s<r.len-60;s+=r===motorway?155:230){
-    if(cars.length>=36)return
+    if(cars.length>=25)return
+    if(cars.filter(o=>o.r===r&&o.dir===dir).length>=(r===motorway?7:4))break
+    if(feeds.has(r)&&!feeds.get(r).some(j=>(j.roads.get(r)-s)*dir>j.radius+24))continue
     const off=r===motorway&&Math.random()<.5?36:laneOffset(r)
     const car={...position(r,s,dir,off),l:11,w:5.2}
     if(!canSpawn(car)||junctions.get(r).some(j=>gapXY(j,car)<j.radius+24)||cars.some(d=>gapXY(d.car,car)<(d.dir===dir?115:32))||obstacles.some(p=>hit(car,p)))continue
-    cars.push({r,s,dir,off,car,id:++id,color:randomItem(paints),v:28,pace:.82+Math.random()*.24})
-    if(r.name==="service")break
+    if(r.name==='service'){
+     const end=feeds.get(r).filter(j=>(j.roads.get(r)-s)*dir>0).sort((a,b)=>dir*(a.roads.get(r)-b.roads.get(r)))[0]
+     if(!end||r.nodes.some(n=>(n.s-s)*dir>0&&(end.roads.get(r)-n.s)*dir>0&&obstacles.some(p=>hit({...n,a:0,w:12,l:12},p))))continue
+    }
+    cars.push({r,s,dir,off,car,id:++id,color:randomItem(paints),v:28,wait:0,shift:0,pace:.82+Math.random()*.24})
+    cooldown.set(r,r.name==="service"?24:r===motorway?1.5:3);break
    }
   }
  }
@@ -2392,10 +2415,12 @@ const localTraffic=(()=>{
   const j=d.j
   d.enter=j.roads.get(r)-dir*j.radius
   const exits=j.legs.filter(l=>l.r!==r&&roads.includes(l.r)&&l.r.name!=='service')
-  d.turn=exits.length&&(near+25>=(dir>0?r.len-s:s)||d.off<30&&Math.random()<.2)?randomItem(exits):null
+  if(r.name==='service')exits.sort((a,b)=>Math.sin(b.a-d.car.a)-Math.sin(a.a-d.car.a))
+  d.turn=exits.length&&(r.name==="service"||near+25>=(dir>0?r.len-s:s)||d.off<30&&Math.random()<.2)?(r.name==='service'?exits[0]:randomItem(exits)):null
  }
  function update(dt){
-  timer-=dt;if(timer<=0){populate();timer=.35}
+  for(const [r,t] of cooldown)if(t>0)cooldown.set(r,t-dt)
+  timer-=dt;if(timer<=0){populate();timer=.42}
   const player=mode===4?[playerBox()]:bodies(rig)
   const blocked=q=>player.some(p=>hit(q,p))||mode===4&&yard.drivers.some(d=>hit(q,d.car))
   for(const w of people){
@@ -2408,12 +2433,27 @@ const localTraffic=(()=>{
   for(const d of cars){
    if(d.j===undefined)plan(d)
    const j=d.j,dist=j?(d.enter-d.s)*d.dir:Infinity
-   if(j&&dist<16&&dist>=0&&cars.some(o=>o!==d&&gapXY(o.car,j)<j.radius+52&&
-     (o.cross===j||o.j===j&&(priority(o.r)>priority(d.r)||priority(o.r)===priority(d.r)&&o.id<d.id&&o.r!==d.r)))){
-    d.v=0;continue
-   }
+   const mustYield=j&&dist<48&&dist>0&&cars.some(o=>{
+    if(o===d||o.r===d.r&&o.dir===d.dir)return false
+    if(o.cross===j)return o.r!==d.r||o.turn||d.turn
+    if(o.j!==j||o.r===d.r&&!d.turn&&!o.turn)return false
+    const ahead=(o.enter-o.s)*o.dir
+    if(ahead>45||ahead<0||o.wait>2&&ahead>7)return false
+    // Compare only the front car in each queue.
+    if(cars.some(f=>f!==o&&f.r===o.r&&f.dir===o.dir&&f.off===o.off&&(f.s-o.s)*o.dir>0&&(f.s-o.s)*o.dir<ahead+1))return false
+    const rank=x=>priority(x.r)*2+(x.turn?0:1)+Math.floor(x.wait/4)*12
+    return rank(o)>rank(d)||rank(o)===rank(d)&&o.id<d.id
+   })
+   if(mustYield&&dist<2){d.v=0;d.wait+=dt;continue}
    if(j&&dist<=0){
-    d.cross=j;d.j=null
+    if(d.turn){
+     const l=d.turn,exit=position(l.r,l.s+l.dir*j.radius,l.dir,laneOffset(l.r))
+     if(cars.some(o=>o!==d&&o.r===l.r&&o.dir===l.dir&&gapXY(o.car,exit)<55&&((o.s-l.s)*l.dir>0||!o.j||o.j!==j))){
+      if((d.r.len-d.s)*d.dir>j.radius+24&&d.dir>0||d.dir<0&&d.s>j.radius+24)d.turn=null
+      else{d.wait+=dt;d.v=0;continue}
+     }
+    }
+    d.cross=j;d.j=null;d.wait=0;d.shift=0
     if(d.turn){
      const {r,s,dir}=d.turn,off=laneOffset(r),target=s+dir*j.radius
      const z=position(r,target,dir,off),p=d.car,a=move(p,p.a,j.radius*.64),b=move(z,z.a,-j.radius*.64)
@@ -2422,16 +2462,46 @@ const localTraffic=(()=>{
     }
    }
    if(d.cross&&!d.curve&&(d.s-d.cross.roads.get(d.r))*d.dir>0&&gapXY(d.car,d.cross)>d.cross.radius+2){d.cross=null;d.j=undefined}
-   const speed=Math.min(d.v+dt*25,(d.curve?30:d.r===motorway?77:d.r.name==='service'?24:51)*d.pace)
+   let limit=(d.curve?30:d.r===motorway?77:d.r.name==='service'?24:51)*d.pace
+   if(mustYield)limit=Math.min(limit,Math.sqrt(108*Math.max(0,dist-1)))
+   if(d.turn&&j)limit=Math.min(limit,Math.sqrt(900+100*Math.max(0,dist)))
+   // Check the lane ahead. A clear adjacent lane may be used around a stopped vehicle.
+   const sight={...d.car,...move(d.car,d.car.a,32),l:36}
+   const leader=cars.find(o=>o!==d&&hit(sight,o.car))
+   const solid=obstacles.find(p=>hit(sight,p))
+   if(!d.curve&&Math.abs(d.shift)<.1&&d.r.width>=52&&(solid||blocked(sight)&&d.wait>1||leader&&leader.v<2&&d.wait>2&&!d.cross&&dist>85)){
+    const other=d.r===motorway?(d.off===16?36:16):d.off>10?6:d.r.width/2-6
+    const side={...position(d.r,d.s+d.dir*17,d.dir,other),l:62,w:6}
+    if(!blocked(side)&&!cars.some(o=>o!==d&&hit(side,o.car))&&!obstacles.some(p=>hit(side,p))&&!people.some(w=>hit(side,w))){
+     d.shift+=d.off-other;d.off=other
+    }
+   }
+   if(!d.shift&&(leader||solid||blocked(sight)||people.some(w=>hit(sight,w)))){
+    for(const b of [leader?.car,solid,...player,...people]){
+     if(!b||!hit(sight,b))continue
+     const gap=(b.x-d.car.x)*Math.cos(d.car.a)+(b.y-d.car.y)*Math.sin(d.car.a)-b.l-15
+     limit=Math.min(limit,Math.sqrt(Math.max(0,gap)*112+(b===leader?.car?leader.v**2:0)))
+    }
+   }
+   let speed=Math.min(d.v+dt*25,Math.max(d.v-dt*64,limit))
+   const shift=d.shift-clamp(d.shift,-dt*9,dt*9)
+   if(Math.abs(d.shift)>.01)speed=Math.max(speed,5)
    const s=d.s+d.dir*dt*speed
-   if(!d.curve&&(s<14||s>d.r.len-14)){d.v=0;continue}
-   const v=d.curve?d.curve.atDistance(Math.min(d.curve.len,d.progress+speed*dt)):position(d.r,s,d.dir,d.off)
-   const q={...v,l:11,w:5.2},probe={...q,...move(q,q.a,4+speed*.13)}
-   if(blocked(probe)||blocked(q)||cars.some(o=>o!==d&&(hit(probe,o.car)||hit(q,o.car)))||people.some(w=>hit(probe,w)||hit(q,w))||obstacles.some(p=>Math.abs(p.x-q.x)<p.l+p.w+18&&hit(q,p))){d.v=0;continue}
+   if(!d.curve&&(s<12||s>d.r.len-12)){
+    if(gapXY(d.car,rig)>hiddenRadius())d.done=true
+    else if(d.car.x<limits[0]||d.car.x>limits[2]||d.car.y<limits[1]||d.car.y>limits[3])d.done=true
+    else d.v=0
+    continue
+   }
+   const v=d.curve?d.curve.atDistance(Math.min(d.curve.len,d.progress+speed*dt)):position(d.r,s,d.dir,d.off+shift)
+   const q={...v,l:11,w:5.2},probe={...q,...move(q,q.a,1+speed*.08)}
+   if(blocked(probe)||blocked(q)||cars.some(o=>o!==d&&(hit(probe,o.car)||hit(q,o.car)))||people.some(w=>hit(probe,w)||hit(q,w))||obstacles.some(p=>hit(q,p))){d.v=0;d.wait+=dt;continue}
+   d.wait=speed<1?d.wait+dt:0;d.shift=shift
    d.v=speed;d.car=q
    if(!d.curve)d.s=s
    else if((d.progress+=speed*dt)>=d.curve.len){Object.assign(d,d.after);d.curve=null;d.cross=null;d.j=undefined}
   }
+  for(let i=cars.length-1;i>=0;i--)if(cars[i].done)cars.splice(i,1)
  }
  function draw(range){
   for(const d of cars)if(gapXY(d.car,rig)<range)compact(d.car,d.color)
