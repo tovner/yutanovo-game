@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Ютаново 3.7 • Таблица лидеров</title>
+<title>Ютаново 3.8 • Таблица лидеров</title>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
 :root{color:#fffdf1;--sun:#ffda4e;--pad:clamp(12px,2.4vmin,26px);--bg:#122431f5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
@@ -192,6 +192,14 @@ p{font-size:15px;line-height:1.5;color:#dbe5e7;margin:12px 0 19px}
 #records td,#records th{padding:9px 5px;text-align:left;border-bottom:1px solid #ffffff20;overflow-wrap:anywhere}
 #records th{font-size:12px;color:#b5ccde;position:sticky;top:0;background:#112b3b}
 #records tr>:last-child{text-align:right;white-space:nowrap}#rankRows tr:first-child{color:#ffd553;font-weight:bold}
+#playerForm{display:flex;align-items:center;gap:8px;background:#0b1c28;border:1px solid #456071;border-radius:14px;padding:4px 5px 4px 12px}
+#playerForm label{font-size:13px;font-weight:700;color:#8ce4cf}
+#playerNick{touch-action:auto;user-select:text;-webkit-user-select:text;background:transparent;color:white;font:600 16px system-ui;min-width:0;flex:1;padding:6px;border:0}
+#playerNick::placeholder{color:#92a9b5}
+#applyNick{min-height:34px;padding:0 10px;color:#ffd75a;background:#223d4e;font-size:13px;border-radius:10px}
+#playerInfo{color:#bed0da;font-size:12px;margin:5px 0 12px}
+#home h2{margin-bottom:10px}
+#select{align-self:safe center}
 </style></head>
 <body>
 <canvas id="scene" aria-label="Ютаново. Проедьте по часовой стрелке и вернитесь к старту, не задев машины."></canvas>
@@ -214,11 +222,13 @@ p{font-size:15px;line-height:1.5;color:#dbe5e7;margin:12px 0 19px}
 </div>
 <section id="garage" aria-label="Главное меню">
 <div id="art"><button id="openPlan"><svg viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17"/></svg>Карта ЖК</button><button id="menuSound" aria-label="Звук"></button><canvas id="skyline" aria-hidden="true"></canvas>
-<div id="wordmark"><strong>ЮТАНОВО</strong><span>ДВОР • МОСКВА • 3.7</span></div></div>
+<div id="wordmark"><strong>ЮТАНОВО</strong><span>ДВОР • МОСКВА • 3.8</span></div></div>
 <div id="select">
-<header><span>ЮТАНОВО 3.7</span><span class="live">● ЖИВОЙ ДВОР</span></header>
+<header><span>ЮТАНОВО 3.8</span><span class="live">● ЖИВОЙ ДВОР</span></header>
 <div id="home">
 <h2>Куда едем?</h2>
+<form id="playerForm"><label for="playerNick">Ник</label><input id="playerNick" maxlength="18" placeholder="Без ника" autocomplete="off" spellcheck="false"><button type="submit" id="applyNick">Сохранить</button></form>
+<div id="playerInfo" role="status">Ник будет виден в рейтинге</div>
 <button class="choice next" id="m4"><em> P </em><span><b>Найти парковку</b><small>Успейте занять место раньше соседей</small></span><strong>→</strong></button>
 <button class="choice" id="m5"><em><svg viewBox="0 0 24 24"><path d="M2 16h20v-5l-3-4h-4v9M12 15V6L5 3 2 7M2 7v4h2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></em><span><b>Эвакуатор</b><small>5 минут · Рейсы до Красного Строителя</small></span><strong>›</strong></button>
 <button class="choice" id="challenge"><em><svg viewBox="0 0 24 24"><path d="M1 5h14v12H1zM15 9h5l3 4v4h-8"/><circle cx="6" cy="18" r="2"/><circle cx="19" cy="18" r="2"/></svg></em><span><b>Испытание на фуре</b><small>Круг без касаний · три сложности</small></span><strong>›</strong></button>
@@ -227,13 +237,13 @@ p{font-size:15px;line-height:1.5;color:#dbe5e7;margin:12px 0 19px}
 <div id="difficulty" hidden><h2 id="difficultyName">Испытание на фуре</h2>
 <button class="choice" id="m0"></button><button class="choice" id="m1"></button><button class="choice" id="m2"></button>
 <button id="goBack">‹ В меню</button></div>
-<button id="board">Таблица лидеров ↗</button><div id="privacyNote">Статистика заездов · Ник для рейтинга по желанию</div><p id="rule"></p>
+<button id="board">Таблица лидеров ↗</button><p id="rule"></p>
 </div>
 </section><section id="fleet" hidden aria-label="Выбор автомобиля"><div class="panel">
 <button id="fleetBack">‹ В меню</button><small id="fleetLabel">СВОБОДНАЯ ПОЕЗДКА</small>
 <h2>Выберите автомобиль</h2><div id="rides"><button id="ride0"><canvas width="360" height="112" id="pic0"></canvas><b id="carName0"></b><span id="carSpec0"></span></button><button id="ride1"><canvas width="360" height="112" id="pic1"></canvas><b id="carName1"></b><span id="carSpec1"></span></button><button id="ride2"><canvas width="360" height="112" id="pic2"></canvas><b id="carName2"></b><span id="carSpec2"></span></button><button id="ride3"><canvas width="360" height="112" id="pic3"></canvas><b id="carName3"></b><span id="carSpec3"></span></button><button id="ride4"><canvas id="pic4" width="360" height="112"></canvas><b>Городской автобус</b><span>5 · 18 м · 70 км/ч</span></button></div></div></section>
 <dialog id="records" aria-labelledby="rankTitle">
-<button id="closeRank" aria-label="Закрыть">×</button><small>ЮТАНОВО / 3.7</small><h2 id="rankTitle">Таблица лидеров</h2>
+<button id="closeRank" aria-label="Закрыть">×</button><small>ЮТАНОВО / 3.8</small><h2 id="rankTitle">Таблица лидеров</h2>
 <div class="rankLine"><select id="rankGame" aria-label="Режим"></select><select id="spanRank" aria-label="Период"><option value="all">За всё время</option><option value="today">Сегодня</option><option value="week">7 дней</option><option value="local">Мои заезды</option></select></div>
 <p id="rankInfo" aria-live="polite"></p>
 <div id="rankScroll"><table><thead><tr><th>№</th><th>Игрок</th><th>Результат</th></tr></thead><tbody id="rankRows"></tbody></table></div>
@@ -2265,7 +2275,7 @@ function paintDepot(){
  }
  // Impound lot with a wide turnaround, guard cabin and striped gate
  rect(1665,-396,151,213,'#bac1b4');rect(1670,-390,142,201,'#626e75')
- rect(1645,-316,40,56,ash)
+ rect(1643,-316,42,56,ash)
  line([1668,-317,1668,-392,1814,-392,1814,-186,1668,-186,1668,-259],ink,4)
  line([1668,-317,1668,-392,1814,-392,1814,-186,1668,-186,1668,-259],'#d7e4dd',2,[7,3])
  for(let y of [-370,-207])for(let i=0;i<=8;i++)rect(1673+17*i,y-16,1,32,'#dcd8bf')
@@ -2282,7 +2292,7 @@ const towing=(()=>{
  const key='yu-tow-best',action=$('lift'),duration=300
  let assigned=null,load=null,job=null,targets=[],stored=[],best=0,flash=0,warning='',bump=0,clock=0
  const inside=q=>q.x>=1698&&q.x<=1796&&q.y>=-348&&q.y<=-229
- const apron=q=>q.x>1669&&q.x<1812&&q.y> -350&&q.y< -228||q.x>=1644&&q.x<1684&&Math.abs(q.y+288)<26
+ const apron=q=>q.x>1669&&q.x<1812&&q.y> -390&&q.y< -188||q.x>=1618&&q.x<1684&&Math.abs(q.y+288)<28
  const zone=q=>Math.abs(q.x-depot.x)<36&&Math.abs(q.y-depot.y)<25
  const box=p=>({...p,l:22.5,w:6.6})
  const atBed=()=>({...move(rig,rig.a,-7.5),a:rig.a})
@@ -2304,7 +2314,7 @@ const towing=(()=>{
  }
  const bays=Array.from({length:16},(_,i)=>({
   x:1681.5+i%8*17,y:i<8?-370:-207,a:PI/2,l:14,w:7,
-  stop:{x:clamp(1681.5+i%8*17,1706,1788),y:i<8?-336:-241}
+  stop:{x:clamp(1681.5+i%8*17,1710,1786),y:i<8?-336:-241}
  }))
  function aligned(){
   if(!assigned)return false
@@ -3134,7 +3144,7 @@ $('zoom').onclick=zoom;$('pause').onclick=pause;$('restart').onclick=reset;$('st
 $('menuLink').onclick=menu;$('resume').onclick=resume;$('again').onclick=reset
 const bindings={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'gas',KeyW:'gas',ArrowDown:'back',KeyS:'back',Space:'stop'}
 addEventListener('keydown',e=>{
- if($('records').open)return
+ if($('records').open||e.target.closest?.('#playerForm'))return
  if(e.ctrlKey||e.altKey||e.metaKey)return
  if(!$('fleet').hidden){
   if(e.code==='Escape')$('fleetBack').onclick()
@@ -3242,11 +3252,20 @@ const races=(()=>{
  select.onchange=period.onchange=show
  $('board').onclick=()=>{nick.value=get('nick');box.showModal();show()}
  $('closeRank').onclick=()=>box.close()
- $('saveNick').onclick=()=>{
-  const text=nick.value.trim()
-  if(text&&!/^[\p{L}\p{N}_ -]{2,18}$/u.test(text)){$('nickStatus').textContent='От 2 до 18 букв, цифр, пробелов, дефисов или _';return}
-  save('nick',text);nick.value=text;$('nickStatus').textContent=get('nick')!==text?'Браузер запретил сохранение':text?'Ник сохранён для следующих заездов':'Вы играете без публикации'
+ const menuNick=$('playerNick'), info=$('playerInfo')
+ menuNick.value=get('nick')
+ function setNick(input,status){
+  const text=input.value.trim()
+  if(text&&!/^[\p{L}\p{N}_ -]{2,18}$/u.test(text)){status.textContent='От 2 до 18 букв, цифр, пробелов, дефисов или _';return false}
+  save('nick',text)
+  if(get('nick')!==text){status.textContent='Браузер запретил сохранение';return false}
+  nick.value=menuNick.value=text
+  info.textContent=$('nickStatus').textContent=text?'Ник сохранён и будет виден в рейтинге':'Игра без публикации результатов'
+  return true
  }
+ menuNick.oninput=()=>{info.textContent='Нажмите «Сохранить» для следующих заездов'}
+ $('playerForm').onsubmit=e=>{e.preventDefault();if(setNick(menuNick,info))menuNick.blur()}
+ $('saveNick').onclick=()=>setNick(nick,$('nickStatus'))
  return {startRun,end,bump,send}
 })()
 
