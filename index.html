@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Ютаново 3.6 • Городской автобус</title>
+<title>Ютаново 3.7 • Таблица лидеров</title>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
 :root{color:#fffdf1;--sun:#ffda4e;--pad:clamp(12px,2.4vmin,26px);--bg:#122431f5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
@@ -165,20 +165,48 @@ p{font-size:15px;line-height:1.5;color:#dbe5e7;margin:12px 0 19px}
 #ride4{grid-column:1/-1}#ride4 canvas{max-width:245px}
 #rides button[hidden]{display:none}
 @media(max-height:710px){#rides canvas,#ride4 canvas{max-width:135px}#rides button{padding:5px}}
+#racePanel{display:contents}
+#time,#distance{white-space:nowrap;flex-shrink:0}
+@media(max-width:820px),(max-height:550px){
+ #racePanel{position:absolute;top:0;left:0;display:flex;flex-direction:column;align-items:flex-start;gap:12px;max-width:calc(100% - 106px)}
+ #racePanel #stats,#racePanel #hint{position:static;transform:none;max-width:100%}
+ #racePanel #hint{white-space:normal;height:auto;min-height:37px;padding:8px 10px;font-size:12px}
+ #stats .small{gap:3px}#stats #section{overflow-wrap:anywhere}#modeTitle{overflow-wrap:anywhere}
+}
+@media(max-width:550px){#racePanel #speedbox{position:static;transform:none}}
+@media(min-width:551px) and (max-width:820px), (min-width:551px) and (max-height:550px){#racePanel #speedbox{position:static;transform:none}}
+#racePanel:has(#hint[hidden]){gap:7px}
+#board{font-size:14px;min-height:38px;width:100%;color:#ffd75a;background:#132d3d}
+#records,#records *{touch-action:pan-y}
+#records{color:#f7f6eb;background:#112b3b;border:1px solid #426177;border-radius:22px;width:min(510px,95vw);padding:clamp(14px,4vw,25px);max-height:92dvh;overflow:auto;margin:auto}
+#records::backdrop{background:#041620cf}
+#records h2{margin:8px 0 16px;font-size:25px}#records small{font-weight:bold;letter-spacing:2px;color:#75e8cc}
+#records p,#privacyNote{font-size:12px;line-height:1.45;color:#bed0da;margin:10px 0}
+#closeRank{float:right;min-height:32px;font-size:22px;padding:0 10px}
+.rankLine{display:flex;gap:8px;margin-top:8px;align-items:center}
+.rankLine select,.rankLine input{padding:10px 6px;border-radius:9px;color:white;background:#203e51;min-width:0;border:1px solid #476274;font:inherit;font-size:14px;flex:1}
+.rankLine input{font-size:16px;user-select:text;touch-action:auto}
+.rankLine button{padding:8px 12px;font-size:14px;min-height:39px}
+#rankGame{flex:1.5}#rankScroll{max-height:32dvh;overflow:auto;margin-bottom:16px}
+#records table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#records td,#records th{padding:9px 5px;text-align:left;border-bottom:1px solid #ffffff20;overflow-wrap:anywhere}
+#records th{font-size:12px;color:#b5ccde;position:sticky;top:0;background:#112b3b}
+#records tr>:last-child{text-align:right;white-space:nowrap}#rankRows tr:first-child{color:#ffd553;font-weight:bold}
 </style></head>
 <body>
 <canvas id="scene" aria-label="Ютаново. Проедьте по часовой стрелке и вернитесь к старту, не задев машины."></canvas>
 <div id="ui" hidden><button id="lift" hidden>E · Погрузить</button>
-<div class="panel" id="stats"><div class="row"><h1 id="modeTitle">Ютаново</h1><span id="time">00:00.0</span></div><div id="bar"><div id="fill"></div></div><div class="row small"><span id="section">Южный въезд</span><span id="distance"></span></div></div>
+<div id="racePanel"><div class="panel" id="stats"><div class="row"><h1 id="modeTitle">Ютаново</h1><span id="time">00:00.0</span></div><div id="bar"><div id="fill"></div></div><div class="row small"><span id="section">Южный въезд</span><span id="distance"></span></div></div>
 <div class="panel" id="hint"><span id="arrow">↑</span><span id="note">По часовой стрелке</span></div>
-<div id="tools">
+<div class="panel" id="speedbox"><span id="gear">D</span><span id="speed">0</span><span class="small">км/ч</span></div>
+</div><div id="tools">
 <button id="sound" aria-label="Звук"></button>
 <button id="zoom" aria-label="Масштаб" title="Масштаб (Z)"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21M7 10H13M10 7V13"/></svg></button>
 <button id="restart" aria-label="На старт" title="На старт (R)"><svg viewBox="0 0 24 24"><path d="M4 10A8.3 8.3 0 1 1 6 18M4 4V10H10"/></svg></button>
 <button id="pause" aria-label="Пауза и управление" title="Пауза и управление (Esc)"><svg viewBox="0 0 24 24"><path d="M8 5V19M16 5V19" stroke-width="4"/></svg></button>
 </div>
 <canvas class="panel" id="mini" width="296" height="368" aria-label="Схема круга"></canvas>
-<div class="panel" id="speedbox"><span id="gear">D</span><span id="speed">0</span><span class="small">км/ч</span></div>
+
 <div id="intro"><button class="yellow" id="start" aria-label="Начать круг без касаний"><svg viewBox="0 0 24 24"><path d="M4 21V4Q8 1 12 4T21 4V15Q16 18 12 15T4 15" fill="currentColor"/></svg>Начать заезд</button></div>
 <div class="panel" id="guide"><kbd>←</kbd><kbd>→</kbd> Руль　<kbd>↑</kbd> Газ　<kbd>↓</kbd> Тормоз / назад　<kbd>Пробел</kbd> Стоп</div>
 <button id="horn" title="Клаксон (H)" aria-label="Клаксон"><svg viewBox="0 0 24 24"><path d="M3 9h5l8-5v16l-8-5H3z M19 8q4 4 0 8"/></svg></button><div id="controls"><div><button id="left" aria-label="Влево"><svg viewBox="0 0 24 24"><path d="M15 5L8 12L15 19"/></svg></button><button id="right" aria-label="Вправо"><svg viewBox="0 0 24 24"><path d="M9 5L16 12L9 19"/></svg></button></div><div><button id="back" aria-label="Тормоз и задний ход"><svg viewBox="0 0 24 24"><path d="M5 9L12 16L19 9"/></svg></button><button id="gas" aria-label="Газ"><svg viewBox="0 0 24 24"><path d="M5 14L12 7L19 14M5 20L12 13L19 20"/></svg></button></div></div>
@@ -186,9 +214,9 @@ p{font-size:15px;line-height:1.5;color:#dbe5e7;margin:12px 0 19px}
 </div>
 <section id="garage" aria-label="Главное меню">
 <div id="art"><button id="openPlan"><svg viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17"/></svg>Карта ЖК</button><button id="menuSound" aria-label="Звук"></button><canvas id="skyline" aria-hidden="true"></canvas>
-<div id="wordmark"><strong>ЮТАНОВО</strong><span>ДВОР • МОСКВА • 3.6</span></div></div>
+<div id="wordmark"><strong>ЮТАНОВО</strong><span>ДВОР • МОСКВА • 3.7</span></div></div>
 <div id="select">
-<header><span>ЮТАНОВО 3.6</span><span class="live">● ЖИВОЙ ДВОР</span></header>
+<header><span>ЮТАНОВО 3.7</span><span class="live">● ЖИВОЙ ДВОР</span></header>
 <div id="home">
 <h2>Куда едем?</h2>
 <button class="choice next" id="m4"><em> P </em><span><b>Найти парковку</b><small>Успейте занять место раньше соседей</small></span><strong>→</strong></button>
@@ -199,11 +227,19 @@ p{font-size:15px;line-height:1.5;color:#dbe5e7;margin:12px 0 19px}
 <div id="difficulty" hidden><h2 id="difficultyName">Испытание на фуре</h2>
 <button class="choice" id="m0"></button><button class="choice" id="m1"></button><button class="choice" id="m2"></button>
 <button id="goBack">‹ В меню</button></div>
-<p id="rule"></p>
+<button id="board">Таблица лидеров ↗</button><div id="privacyNote">Статистика заездов · Ник для рейтинга по желанию</div><p id="rule"></p>
 </div>
 </section><section id="fleet" hidden aria-label="Выбор автомобиля"><div class="panel">
 <button id="fleetBack">‹ В меню</button><small id="fleetLabel">СВОБОДНАЯ ПОЕЗДКА</small>
 <h2>Выберите автомобиль</h2><div id="rides"><button id="ride0"><canvas width="360" height="112" id="pic0"></canvas><b id="carName0"></b><span id="carSpec0"></span></button><button id="ride1"><canvas width="360" height="112" id="pic1"></canvas><b id="carName1"></b><span id="carSpec1"></span></button><button id="ride2"><canvas width="360" height="112" id="pic2"></canvas><b id="carName2"></b><span id="carSpec2"></span></button><button id="ride3"><canvas width="360" height="112" id="pic3"></canvas><b id="carName3"></b><span id="carSpec3"></span></button><button id="ride4"><canvas id="pic4" width="360" height="112"></canvas><b>Городской автобус</b><span>5 · 18 м · 70 км/ч</span></button></div></div></section>
+<dialog id="records" aria-labelledby="rankTitle">
+<button id="closeRank" aria-label="Закрыть">×</button><small>ЮТАНОВО / 3.7</small><h2 id="rankTitle">Таблица лидеров</h2>
+<div class="rankLine"><select id="rankGame" aria-label="Режим"></select><select id="spanRank" aria-label="Период"><option value="all">За всё время</option><option value="today">Сегодня</option><option value="week">7 дней</option><option value="local">Мои заезды</option></select></div>
+<p id="rankInfo" aria-live="polite"></p>
+<div id="rankScroll"><table><thead><tr><th>№</th><th>Игрок</th><th>Результат</th></tr></thead><tbody id="rankRows"></tbody></table></div>
+<label for="nickname">Ник для рейтинга</label><div class="rankLine"><input id="nickname" autocomplete="off" maxlength="18" placeholder="Играть без ника"><button class="yellow" id="saveNick">Сохранить</button></div>
+<p id="nickStatus" role="status"></p><p id="privacy">С ником ваши лучшие результаты видны всем. Очистите поле и сохраните, чтобы отключить публикацию новых заездов. Статистика учитывает случайный код браузера, тип устройства, время и исход заезда. Тренировки и свободные поездки вне рейтинга.</p>
+</dialog>
 <section id="atlas" hidden aria-label="Обзор карты">
 <canvas id="plan" aria-label="Карта ЖК Ютаново"></canvas>
 <div class="atlasTop"><button id="closePlan">‹ Меню</button><select id="layout" aria-label="Расстановка машин"><option>Лёгкий</option><option selected>Средний</option><option>Хардкор</option><option>Свободный</option></select><button id="homePlan">Весь ЖК</button></div>
@@ -1362,6 +1398,10 @@ function hit(a,b){
  return true
 }
 function pose(){
+ if(mode===3){
+   const p=ring.atDistance(ring.len-74,lane/2)
+   return {...p,b:p.a,s:start,v:0,wheel:0}
+ }
  let p=ref(start),q=ref(start-39)
  return {x:p.x,y:p.y,a:p.a,b:Math.atan2(p.y-q.y,p.x-q.x),s:start,v:0,wheel:0}
 }
@@ -1816,6 +1856,7 @@ function selectMode(index,chosen=false){
  detail=mode>=4?2:0;state='ready';size();reset();begin()
 }
 function menu(){
+ races.end()
  sound.quiet()
  clearKeys();coach=false;state='menu'
  $('garage').hidden=false;$('ui').hidden=true;$('shade').hidden=true
@@ -2084,6 +2125,7 @@ function clearKeys(){
 }
 function reset(){
  if(state==='menu')return
+ races.end()
  sound.quiet()
  travelled=0;radarMode=-1;parkingPan=0
  clearKeys();historyLog=[];practice=false;rig=pose();localTraffic.reset();camera=rig.a;elapsed=0;crash=null
@@ -2092,7 +2134,7 @@ function reset(){
 }
 function begin(){
  if(state!=='ready')return
- state='play';$('intro').hidden=true;sound.play();last=performance.now()
+ state='play';races.startRun();$('intro').hidden=true;sound.play();last=performance.now()
 }
 function modal(label,title,text,action){
  sound.quiet()
@@ -2105,7 +2147,7 @@ function modal(label,title,text,action){
 function pause(){
  if(state==='paused'){resume();return}
  if(state!=='play'&&state!=='ready')return
- resumeState=state;state='paused'
+ resumeState=state;state='paused';races.send('pause')
  if(mode===5){modal('ЭВАКУАТОР  /  ПАУЗА','Смена · 5 минут','Оранжевым отмечены нарушители. Остановитесь платформой рядом и нажмите E. Выезжайте на Дорожную, у станции сверните в ворота. В зелёной зоне нажмите E, чтобы получить место. Остановитесь в жёлтой рамке рядом с ним и нажмите E для разгрузки. В зачёт идут только разгруженные машины. Стрелки — движение, пробел — стоп, H — сигнал.','Продолжить');return}
  if(mode===4){modal('ЮТАНОВО  /  ПАУЗА','Поиск парковки','Зелёные точки — свободные места. Стрелка указывает направление. У обочины парковка с нарушением. Пропускайте людей и курьеров. H — клаксон. Оранжевый цвет означает, что соперник уже рядом. При ДТП заезд заканчивается. Во встречном разъезде машины ждут, пока вы освободите путь. Встаньте в разметку передом или задом и замрите на секунду. ↑ газ, ↓ тормоз и задний ход, пробел — стоп.','Продолжить');return}
  if(mode===3){
@@ -2125,11 +2167,12 @@ function resume(){
    practice=mode!==3
    const snap=historyLog.slice().reverse().find(h=>mode===3?Math.hypot(h.x-rig.x,h.y-rig.y)>62:h.s<rig.s-115)??historyLog[0]??pose()
    if(mode===3)travelled=snap.travelled||0
-   rig={...snap,v:0,wheel:0};camera=rig.a;parkingPan=0;crash=null;historyLog=[];state='play'
- }else if(state==='paused')state=resumeState
+   rig={...snap,v:0,wheel:0};camera=rig.a;parkingPan=0;crash=null;historyLog=[];state='play';if(mode===3)races.send('live')
+ }else if(state==='paused'){state=resumeState;if(state==='play')races.send('live')}
  $('shade').hidden=true;sound.play();last=performance.now()
 }
 function finishRun(){
+ if(!practice)races.end('win',Math.round(elapsed*1000))
  state='win'
  if(practice){
   modal('ТРЕНИРОВКА','Круг пройден',duration(elapsed)+' • После повтора участка время не идёт в зачёт. Попробуйте проехать без касаний.','Новый заезд')
@@ -2162,6 +2205,8 @@ function update(dt){
  else camera+=wrap(rig.a-camera)*(1-Math.exp(-dt*5.8))
  crash=collision(rig)
  if(crash){
+   if(crash.b||crash.label==='ДТП')races.bump()
+   if(mode===3)races.send('pause');else races.end('crash')
    sound.fx('hit',Math.abs(rig.v));state='crash'
    if(mode===3){
     modal('СВОБОДНАЯ ПОЕЗДКА',crash.label,'Можно вернуться на несколько метров и продолжить поездку.','Продолжить')
@@ -2292,7 +2337,7 @@ const towing=(()=>{
   const record=stored.length>best
   best=Math.max(best,stored.length)
   try{localStorage.setItem(key,String(best))}catch{}
-  state='win';rig.v=0;action.hidden=true
+  races.end(stored.length?'win':'shift',stored.length||null);state='win';rig.v=0;action.hidden=true
   modal('ЭВАКУАТОР  /  СМЕНА ЗАВЕРШЕНА','Доставлено · '+stored.length,(record?'Новый рекорд! ':'')+'Лучший результат за 5 минут — '+best+'.'+(load||job?' Незавершённый рейс не засчитан.':''),'Новая смена')
   $('again').hidden=true
  }
@@ -2318,7 +2363,7 @@ const towing=(()=>{
    const blocked=ds&&(localTraffic.hits(box(q))||fixed.some(p=>Math.abs(p.x-q.x)<p.l+p.w+32&&Math.abs(p.y-q.y)<p.l+p.w+32&&hit(box(q),p)))
    const onRoad=p=>apron(p)||nearAsphalt(p.x,p.y,0)
    if(blocked||q.x<limits[0]+32||q.x>limits[2]-32||q.y<limits[1]+32||q.y>limits[3]-32||!onRoad(q)||!onRoad(move(q,q.a,Math.sign(ds)*14))){
-    if(blocked&&elapsed>bump&&Math.abs(rig.v)>6){sound.fx('hit',Math.abs(rig.v));bump=elapsed+1}
+    if(blocked&&elapsed>bump&&Math.abs(rig.v)>6){races.bump();sound.fx('hit',Math.abs(rig.v));bump=elapsed+1}
     rig.v=0
    }else Object.assign(rig,q)
   }
@@ -2945,7 +2990,7 @@ function driveParking(dt){
  const accident=person||localTraffic.hits(q)||lot.find(p=>p.occupied&&hit(q,p))||yard.drivers.find(d=>hit(q,d.car))?.car||districtParking.find(p=>hit(q,p))
  if(accident){
   sound.fx('hit',Math.abs(rig.v))
-  state='crash';rig.v=0;hold=0;crash={b:accident}
+  races.bump();races.end('crash');state='crash';rig.v=0;hold=0;crash={b:accident}
   modal('ПАРКОВКА  /  ДТП','Заезд проигран',person?'Наезд на '+(person.kind==='bike'?'велосипедиста.':'пешехода.'):'Вы задели '+(accident.occupied||districtParking.includes(accident)?'припаркованную машину.':'другую машину.')+' Время поиска — '+duration(elapsed)+'.','Начать заново')
   $('again').hidden=true
   return
@@ -2957,6 +3002,7 @@ function driveParking(dt){
  hold=e&&parkedOK(e.p)&&Math.abs(rig.v)<1?hold+dt:0
  if(hold>=.75){
   state='win';rig.v=0
+  races.end('win',Math.round(elapsed*1000))
   const record=!parkBest||elapsed<parkBest
   if(record){parkBest=elapsed;try{localStorage.setItem('yu-parking-best',String(parkBest))}catch{}}
   modal('МЕСТО № '+e.p.id+'   /   '+duration(elapsed),'Припарковано!',(record?'Новый рекорд! ':'Лучшее время '+duration(parkBest)+'. ')+'Соперники успели занять мест — '+misses+'.','Ещё раз')
@@ -3088,6 +3134,7 @@ $('zoom').onclick=zoom;$('pause').onclick=pause;$('restart').onclick=reset;$('st
 $('menuLink').onclick=menu;$('resume').onclick=resume;$('again').onclick=reset
 const bindings={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'gas',KeyW:'gas',ArrowDown:'back',KeyS:'back',Space:'stop'}
 addEventListener('keydown',e=>{
+ if($('records').open)return
  if(e.ctrlKey||e.altKey||e.metaKey)return
  if(!$('fleet').hidden){
   if(e.code==='Escape')$('fleetBack').onclick()
@@ -3131,6 +3178,78 @@ for(let id of ['gas','back','left','right']){
 }
 addEventListener('blur',()=>{clearKeys();if(state==='play')pause()})
 addEventListener('resize',size);addEventListener('contextmenu',e=>e.preventDefault())
+const races=(()=>{
+ const api='https://yutanovo-stats.tovnert.workers.dev', online=!!api||location.hostname==='localhost'||location.hostname==='127.0.0.1'
+ const get=(k,f='')=>{try{return localStorage.getItem('yu37-'+k)??f}catch{return f}}
+ const save=(k,v)=>{try{localStorage.setItem('yu37-'+k,v)}catch{}}
+ const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('')
+ let player=get('player'),run=null,stamp=0,version=0
+ const names={park:'Поиск парковки',tow:'Эвакуатор'}
+ for(const kind of ['truck','bus'])for(let i=0;i<3;i++)names[kind+i]=(kind==='bus'?'Автобус':'Фура')+' · '+modes[i]
+ const box=$('records'),select=$('rankGame'),period=$('spanRank'),nick=$('nickname')
+ const game=()=>mode===4?'park':mode===5?'tow':mode===3?'free':(coach?'bus':'truck')+mode
+ const result=(v,m)=>m==='tow'?v+' авто':duration(v/1000)
+ const local=()=>{try{return JSON.parse(get('scores','[]'))}catch{return []}}
+ function add(row){const list=local();list.unshift(row);save('scores',JSON.stringify(list.slice(0,500)))}
+ function send(status,score=null){
+  if(!run)return
+  const r=run,now=performance.now()
+  if(stamp)r.active+=Math.round(Math.max(0,now-stamp))
+  stamp=status==='live'?now:0
+  const data=JSON.stringify({...r,status,score,seq:++r.seq,queue:undefined})
+  if(status==='win')add({game:r.game,nick:r.nick||'Я',score,time:Date.now()})
+  if(!online)return
+  r.queue=r.queue.then(async()=>{
+   try{
+    const res=await fetch(api+'/run',{method:'POST',body:data,keepalive:true,credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(7000)})
+    if(!res.ok)throw Error()
+    if(status==='win'&&r.nick&&state==='win'&&version===r.rev)$('desc').textContent+=' Результат отправлен в рейтинг.'
+   }catch{if(status==='win'&&r.nick&&state==='win'&&version===r.rev)$('desc').textContent+=' Рейтинг недоступен. Результат сохранён локально.'}
+  })
+ }
+ function end(status='quit',score=null){if(run){send(status,score);run=null;stamp=0}}
+ function startRun(){
+  end();version++
+  if(!player){player=token();save('player',player)}
+  run={id:token(),player,game:game(),seq:-1,active:0,bumps:0,device:matchMedia('(pointer:coarse)').matches?'mobile':'desktop',nick:get('nick'),queue:Promise.resolve(),rev:version}
+  send('live')
+ }
+ function bump(){if(run)run.bumps++}
+ setInterval(()=>{if(run&&state==='play'&&!document.hidden)send('live')},15000)
+ addEventListener('pagehide',()=>end())
+ addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pause()})
+ let request=0
+ async function show(){
+  const rev=++request,g=select.value,p=period.value,rows=$('rankRows')
+  rows.replaceChildren();$('rankInfo').textContent='Загрузка…'
+  const personal=p==='local'||!online
+  let scores
+  if(personal)scores=local().filter(x=>x.game===g).sort((a,b)=>g==='tow'?b.score-a.score:a.score-b.score).slice(0,20)
+  else try{
+   const res=await fetch(api+'/top?game='+g+'&period='+p,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(6500)})
+   if(!res.ok)throw Error()
+   scores=await res.json();if(!Array.isArray(scores))throw Error()
+  }catch{if(request===rev)$('rankInfo').textContent='Нет связи с рейтингом. Можно открыть «Мои заезды».';return}
+  if(rev!==request)return
+  $('rankInfo').textContent=(personal?'На этом устройстве':'Лучший результат каждого игрока · топ-20')+(scores.length?'':' · пока нет результатов')
+  for(const [i,row] of scores.entries()){
+   const tr=rows.insertRow()
+   for(const v of [i+1,row.nick,result(row.score,g)])tr.insertCell().textContent=v
+  }
+ }
+ for(const [value,name] of Object.entries(names))select.add(new Option(name,value))
+ if(!online){period.value='local';period.disabled=true;$('privacy').textContent='Автономная версия. Результаты остаются на устройстве.'}
+ select.onchange=period.onchange=show
+ $('board').onclick=()=>{nick.value=get('nick');box.showModal();show()}
+ $('closeRank').onclick=()=>box.close()
+ $('saveNick').onclick=()=>{
+  const text=nick.value.trim()
+  if(text&&!/^[\p{L}\p{N}_ -]{2,18}$/u.test(text)){$('nickStatus').textContent='От 2 до 18 букв, цифр, пробелов, дефисов или _';return}
+  save('nick',text);nick.value=text;$('nickStatus').textContent=get('nick')!==text?'Браузер запретил сохранение':text?'Ник сохранён для следующих заездов':'Вы играете без публикации'
+ }
+ return {startRun,end,bump,send}
+})()
+
 size();menu();requestAnimationFrame(frame)
 
 </script>
