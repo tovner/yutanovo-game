@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Ютаново 3.8 • Таблица лидеров</title>
+<title>Ютаново 3.9 • Каршеринг</title>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
 :root{color:#fffdf1;--sun:#ffda4e;--pad:clamp(12px,2.4vmin,26px);--bg:#122431f5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
@@ -162,7 +162,7 @@ p{font-size:15px;line-height:1.5;color:#dbe5e7;margin:12px 0 19px}
 @media(max-height:550px){#lift{bottom:74px}#home .choice{padding-block:6px;margin-bottom:7px}#home .choice small{font-size:11px}#home h2{margin-bottom:6px}}
 @media(min-width:761px) and (max-width:1020px){#lift{bottom:74px}}
 #urban{background:#154c72;border-color:#3188bd}#urban em{color:#8fdbff}
-#ride4{grid-column:1/-1}#ride4 canvas{max-width:245px}
+#ride4.bus{grid-column:1/-1}#ride4.bus canvas{max-width:245px}
 #rides button[hidden]{display:none}
 @media(max-height:710px){#rides canvas,#ride4 canvas{max-width:135px}#rides button{padding:5px}}
 #racePanel{display:contents}
@@ -222,9 +222,9 @@ p{font-size:15px;line-height:1.5;color:#dbe5e7;margin:12px 0 19px}
 </div>
 <section id="garage" aria-label="Главное меню">
 <div id="art"><button id="openPlan"><svg viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17"/></svg>Карта ЖК</button><button id="menuSound" aria-label="Звук"></button><canvas id="skyline" aria-hidden="true"></canvas>
-<div id="wordmark"><strong>ЮТАНОВО</strong><span>ДВОР • МОСКВА • 3.8</span></div></div>
+<div id="wordmark"><strong>ЮТАНОВО</strong><span>ДВОР • МОСКВА • 3.9</span></div></div>
 <div id="select">
-<header><span>ЮТАНОВО 3.8</span><span class="live">● ЖИВОЙ ДВОР</span></header>
+<header><span>ЮТАНОВО 3.9</span><span class="live">● ЖИВОЙ ДВОР</span></header>
 <div id="home">
 <h2>Куда едем?</h2>
 <form id="playerForm"><label for="playerNick">Ник</label><input id="playerNick" maxlength="18" placeholder="Без ника" autocomplete="off" spellcheck="false"><button type="submit" id="applyNick">Сохранить</button></form>
@@ -241,9 +241,9 @@ p{font-size:15px;line-height:1.5;color:#dbe5e7;margin:12px 0 19px}
 </div>
 </section><section id="fleet" hidden aria-label="Выбор автомобиля"><div class="panel">
 <button id="fleetBack">‹ В меню</button><small id="fleetLabel">СВОБОДНАЯ ПОЕЗДКА</small>
-<h2>Выберите автомобиль</h2><div id="rides"><button id="ride0"><canvas width="360" height="112" id="pic0"></canvas><b id="carName0"></b><span id="carSpec0"></span></button><button id="ride1"><canvas width="360" height="112" id="pic1"></canvas><b id="carName1"></b><span id="carSpec1"></span></button><button id="ride2"><canvas width="360" height="112" id="pic2"></canvas><b id="carName2"></b><span id="carSpec2"></span></button><button id="ride3"><canvas width="360" height="112" id="pic3"></canvas><b id="carName3"></b><span id="carSpec3"></span></button><button id="ride4"><canvas id="pic4" width="360" height="112"></canvas><b>Городской автобус</b><span>5 · 18 м · 70 км/ч</span></button></div></div></section>
+<h2>Выберите автомобиль</h2><div id="rides"><button id="ride0"><canvas width="360" height="112" id="pic0"></canvas><b id="carName0"></b><span id="carSpec0"></span></button><button id="ride1"><canvas width="360" height="112" id="pic1"></canvas><b id="carName1"></b><span id="carSpec1"></span></button><button id="ride2"><canvas width="360" height="112" id="pic2"></canvas><b id="carName2"></b><span id="carSpec2"></span></button><button id="ride3"><canvas width="360" height="112" id="pic3"></canvas><b id="carName3"></b><span id="carSpec3"></span></button><button id="ride4"><canvas id="pic4" width="360" height="112"></canvas><b id="carName4"></b><span id="carSpec4"></span></button></div></div></section>
 <dialog id="records" aria-labelledby="rankTitle">
-<button id="closeRank" aria-label="Закрыть">×</button><small>ЮТАНОВО / 3.8</small><h2 id="rankTitle">Таблица лидеров</h2>
+<button id="closeRank" aria-label="Закрыть">×</button><small>ЮТАНОВО / 3.9</small><h2 id="rankTitle">Таблица лидеров</h2>
 <div class="rankLine"><select id="rankGame" aria-label="Режим"></select><select id="spanRank" aria-label="Период"><option value="all">За всё время</option><option value="today">Сегодня</option><option value="week">7 дней</option><option value="local">Мои заезды</option></select></div>
 <p id="rankInfo" aria-live="polite"></p>
 <div id="rankScroll"><table><thead><tr><th>№</th><th>Игрок</th><th>Результат</th></tr></thead><tbody id="rankRows"></tbody></table></div>
@@ -1792,9 +1792,10 @@ const fleet=[
  {name:'Фура',max:70},
  {name:'Хэтчбек',max:95,l:10.9,w:5.3,color:'#42dac5',drag:51,brake:142,accel:44,turn:.074},
  {name:'Кроссовер',max:110,l:14.4,w:6.7,color:'#e7f1fb',drag:32,brake:108,accel:38,turn:.056},
- {name:'Спорткар',max:150,l:12.6,w:5.9,color:'#ff5343',drag:40,brake:166,accel:69,turn:.063}
+ {name:'Спорткар',max:150,l:12.6,w:5.9,color:'#ff5343',drag:40,brake:166,accel:69,turn:.063},
+ {name:'Каршеринг',max:100,l:11.8,w:5.6,color:'#f9f6e8',drag:46,brake:135,accel:43,turn:.069,shared:true}
 ]
-let ride=0
+let ride=0,escaped=false
 let busTimes=[0,0,0]
 try{const times=JSON.parse(localStorage.getItem('yu-bus-times'));if(Array.isArray(times)&&times.length===3)busTimes=times}catch{}
 
@@ -1803,6 +1804,13 @@ function drawRide(p,i){
  at(p.x,p.y,p.a,()=>{
   g.scale(f.l/14,f.w/7)
   car(0,0,0,f.color)
+  if(f.shared){
+   rect(-13,-5.7,4.2,11.4,'#ff912a')
+   for(const y of [-6,4.6])rect(-9,y,18,1.4,'#078990')
+   rect(-5.6,-4.2,9.5,8.4,'#087a86')
+   poly([-4,-3,0,0,-4,3,-2,3,2,0,-2,-3],'#fff9e6')
+   rect(8,-5,2.4,10,'#ff912a')
+  }
   if(i===2){
    rect(-7,-4,10,8,'#304352');rect(-6,-3,8,6,'#507185')
    for(const y of [-5,4])rect(-9,y,14,1,'#192c3c')
@@ -1831,11 +1839,17 @@ function showFleet(which=3){
   else{g.setTransform(4.2,0,0,4.2,245,53);truck({x:0,y:0,a:0,b:0})}
   $('ride'+i).onclick=()=>{coach=false;ride=i;$('garage').inert=false;selectMode(choosing,true)}
  })
- $('ride4').hidden=which===4
+ $('ride4').classList.toggle('bus',which===3)
+ if(which===4){
+  $('carSpec4').textContent='4 · 4,3 м · Второй шанс'
+ }else{
+ $('carName4').textContent='Городской автобус'
+ $('carSpec4').textContent='5 · 18 м · 70 км/ч'
  g=$('pic4').getContext('2d');g.setTransform(3.3,0,0,3.3,200,55);g.clearRect(-60,-16,110,34)
  articulated({x:0,y:0,a:0,b:0})
  $('ride4').onclick=()=>{ride=0;coach=true;$('garage').inert=false;selectMode(3,true)}
- g=old;$('ride'+(which===4&&!ride?1:ride)).focus()
+ }
+ g=old;$('ride'+(which===4&&!ride?1:which===3&&ride===4?0:ride)).focus()
 }
 $('fleetBack').onclick=()=>{$('fleet').hidden=true;$('garage').inert=false;$('m'+choosing).focus()}
 function driveRide(dt,steer){
@@ -2159,7 +2173,7 @@ function pause(){
  if(state!=='play'&&state!=='ready')return
  resumeState=state;state='paused';races.send('pause')
  if(mode===5){modal('ЭВАКУАТОР  /  ПАУЗА','Смена · 5 минут','Оранжевым отмечены нарушители. Остановитесь платформой рядом и нажмите E. Выезжайте на Дорожную, у станции сверните в ворота. В зелёной зоне нажмите E, чтобы получить место. Остановитесь в жёлтой рамке рядом с ним и нажмите E для разгрузки. В зачёт идут только разгруженные машины. Стрелки — движение, пробел — стоп, H — сигнал.','Продолжить');return}
- if(mode===4){modal('ЮТАНОВО  /  ПАУЗА','Поиск парковки','Зелёные точки — свободные места. Стрелка указывает направление. У обочины парковка с нарушением. Пропускайте людей и курьеров. H — клаксон. Оранжевый цвет означает, что соперник уже рядом. При ДТП заезд заканчивается. Во встречном разъезде машины ждут, пока вы освободите путь. Встаньте в разметку передом или задом и замрите на секунду. ↑ газ, ↓ тормоз и задний ход, пробел — стоп.','Продолжить');return}
+ if(mode===4){modal('ЮТАНОВО  /  ПАУЗА','Поиск парковки','Зелёные точки — свободные места. Стрелка указывает направление. У обочины парковка с нарушением. Пропускайте людей и курьеров. H — клаксон. Оранжевый цвет означает, что соперник уже рядом. '+(fleet[ride].shared&&!escaped?'При первом ДТП с припаркованной машиной можно продолжить без зачёта.':'При ДТП заезд заканчивается.')+' Во встречном разъезде машины ждут, пока вы освободите путь. Встаньте в разметку передом или задом и замрите на секунду. ↑ газ, ↓ тормоз и задний ход, пробел — стоп.','Продолжить');return}
  if(mode===3){
   modal('ЮТАНОВО  /  ПАУЗА','Свободная поездка','Езжайте в любом направлении до границ карты. Объезжайте здания и припаркованные машины. Газ — ↑, руль — ← и →, тормоз и задний ход — ↓.','Продолжить')
   return
@@ -2167,6 +2181,11 @@ function pause(){
  modal('ЮТАНОВО  /  ПАУЗА','Круг без касаний','Объедьте ЖК по часовой стрелке и вернитесь к клетчатой линии. Следите за '+(coach?'задней секцией':'полуприцепом')+' на поворотах. Руль полностью ручной. Для небольшой коррекции коротко нажмите стрелку. Газ — ↑, руль — ← и →, тормоз и задний ход — ↓. На телефоне удерживайте кнопки.','Продолжить')
 }
 function resume(){
+ if(mode===4&&state==='crash'&&crash?.canEscape){
+  escaped=true;crash=null;rig.v=rig.wheel=hold=0
+  $('modeTitle').textContent='Без зачёта'
+  clearKeys();state='play';$('shade').hidden=true;sound.play();last=performance.now();return
+ }
  if(mode>=4&&(state==='win'||state==='crash')){reset();return}
  if(state==='win'){
   if(practice)reset()
@@ -2684,6 +2703,7 @@ function followParkingCamera(dt){
  camera+=parkingPan*dt
 }
 function startParking(){
+ escaped=false;$('modeTitle').textContent=fleet[ride].shared?'Каршеринг':modes[4]
  hold=misses=notice=parkingPan=0;yard.start()
  parked=[];fixed=[...bins,...structures.slice(0,11)]
 }
@@ -2997,10 +3017,17 @@ function driveParking(dt){
  const q={...move(rig,rig.a+da/2,ds),a:rig.a+da,l:f.l,w:f.w}
  const onRoad=nearAsphalt(q.x,q.y,-2)||lot.some(p=>Math.abs(q.x-p.x)<20&&Math.abs(q.y-p.y)<20&&hit(q,p))
  const person=yard.walkers.find(w=>hit(q,w))
- const accident=person||localTraffic.hits(q)||lot.find(p=>p.occupied&&hit(q,p))||yard.drivers.find(d=>hit(q,d.car))?.car||districtParking.find(p=>hit(q,p))
+ const moving=person||localTraffic.hits(q)||yard.drivers.find(d=>hit(q,d.car))?.car
+ const accident=moving||lot.find(p=>p.occupied&&hit(q,p))||districtParking.find(p=>hit(q,p))
  if(accident){
   sound.fx('hit',Math.abs(rig.v))
   races.bump();races.end('crash');state='crash';rig.v=0;hold=0;crash={b:accident}
+  if(f.shared&&!escaped&&!moving){
+   crash.canEscape=true
+   modal('КАРШЕРИНГ  /  ДТП','Задели припаркованную машину','Можно продолжить поиск места без зачёта времени. Ещё одно ДТП завершит заезд.','Скрыться с места ДТП')
+   $('again').hidden=false;$('again').textContent='Начать заново'
+   return
+  }
   modal('ПАРКОВКА  /  ДТП','Заезд проигран',person?'Наезд на '+(person.kind==='bike'?'велосипедиста.':'пешехода.'):'Вы задели '+(accident.occupied||districtParking.includes(accident)?'припаркованную машину.':'другую машину.')+' Время поиска — '+duration(elapsed)+'.','Начать заново')
   $('again').hidden=true
   return
@@ -3013,6 +3040,10 @@ function driveParking(dt){
  if(hold>=.75){
   state='win';rig.v=0
   races.end('win',Math.round(elapsed*1000))
+  if(escaped){
+   modal('КАРШЕРИНГ  /  МЕСТО № '+e.p.id,'Молодец, больше так не делай','Машина припаркована. Заезд после ДТП не участвует в рейтинге.','Ещё раз')
+   $('again').hidden=true;return
+  }
   const record=!parkBest||elapsed<parkBest
   if(record){parkBest=elapsed;try{localStorage.setItem('yu-parking-best',String(parkBest))}catch{}}
   modal('МЕСТО № '+e.p.id+'   /   '+duration(elapsed),'Припарковано!',(record?'Новый рекорд! ':'Лучшее время '+duration(parkBest)+'. ')+'Соперники успели занять мест — '+misses+'.','Ещё раз')
