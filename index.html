@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Ютаново 3.5 • Дороги</title>
+<title>Ютаново 3.6 • Городской автобус</title>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
 :root{color:#fffdf1;--sun:#ffda4e;--pad:clamp(12px,2.4vmin,26px);--bg:#122431f5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
@@ -161,6 +161,10 @@ p{font-size:15px;line-height:1.5;color:#dbe5e7;margin:12px 0 19px}
 @media(pointer:coarse),(max-width:760px){#lift{bottom:98px;font-size:12px;padding:0 10px;min-height:39px}}
 @media(max-height:550px){#lift{bottom:74px}#home .choice{padding-block:6px;margin-bottom:7px}#home .choice small{font-size:11px}#home h2{margin-bottom:6px}}
 @media(min-width:761px) and (max-width:1020px){#lift{bottom:74px}}
+#urban{background:#154c72;border-color:#3188bd}#urban em{color:#8fdbff}
+#ride4{grid-column:1/-1}#ride4 canvas{max-width:245px}
+#rides button[hidden]{display:none}
+@media(max-height:710px){#rides canvas,#ride4 canvas{max-width:135px}#rides button{padding:5px}}
 </style></head>
 <body>
 <canvas id="scene" aria-label="Ютаново. Проедьте по часовой стрелке и вернитесь к старту, не задев машины."></canvas>
@@ -182,24 +186,24 @@ p{font-size:15px;line-height:1.5;color:#dbe5e7;margin:12px 0 19px}
 </div>
 <section id="garage" aria-label="Главное меню">
 <div id="art"><button id="openPlan"><svg viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17"/></svg>Карта ЖК</button><button id="menuSound" aria-label="Звук"></button><canvas id="skyline" aria-hidden="true"></canvas>
-<div id="wordmark"><strong>ЮТАНОВО</strong><span>ДВОР • МОСКВА • 3.5</span></div></div>
+<div id="wordmark"><strong>ЮТАНОВО</strong><span>ДВОР • МОСКВА • 3.6</span></div></div>
 <div id="select">
-<header><span>ЮТАНОВО 3.5</span><span class="live">● ЖИВОЙ ДВОР</span></header>
+<header><span>ЮТАНОВО 3.6</span><span class="live">● ЖИВОЙ ДВОР</span></header>
 <div id="home">
 <h2>Куда едем?</h2>
 <button class="choice next" id="m4"><em> P </em><span><b>Найти парковку</b><small>Успейте занять место раньше соседей</small></span><strong>→</strong></button>
 <button class="choice" id="m5"><em><svg viewBox="0 0 24 24"><path d="M2 16h20v-5l-3-4h-4v9M12 15V6L5 3 2 7M2 7v4h2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></em><span><b>Эвакуатор</b><small>5 минут · Рейсы до Красного Строителя</small></span><strong>›</strong></button>
 <button class="choice" id="challenge"><em><svg viewBox="0 0 24 24"><path d="M1 5h14v12H1zM15 9h5l3 4v4h-8"/><circle cx="6" cy="18" r="2"/><circle cx="19" cy="18" r="2"/></svg></em><span><b>Испытание на фуре</b><small>Круг без касаний · три сложности</small></span><strong>›</strong></button>
-<button class="choice" id="m3"><em>↗</em><span><b>Свободная поездка</b><small>Четыре машины и весь район</small></span><strong>›</strong></button>
+<button class="choice" id="urban"><em><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="17" rx="4"/><path d="M3 7h18M3 14h18M7 17h2m6 0h2M6 20v2m12-2v2"/></svg></em><span><b>Городской автобус</b><small>18 метров · круг на «гармошке»</small></span><strong>›</strong></button><button class="choice" id="m3"><em>↗</em><span><b>Свободная поездка</b><small>Пять машин и весь район</small></span><strong>›</strong></button>
 </div>
-<div id="difficulty" hidden><h2>Испытание на фуре</h2>
+<div id="difficulty" hidden><h2 id="difficultyName">Испытание на фуре</h2>
 <button class="choice" id="m0"></button><button class="choice" id="m1"></button><button class="choice" id="m2"></button>
 <button id="goBack">‹ В меню</button></div>
 <p id="rule"></p>
 </div>
 </section><section id="fleet" hidden aria-label="Выбор автомобиля"><div class="panel">
 <button id="fleetBack">‹ В меню</button><small id="fleetLabel">СВОБОДНАЯ ПОЕЗДКА</small>
-<h2>Выберите автомобиль</h2><div id="rides"><button id="ride0"><canvas width="360" height="112" id="pic0"></canvas><b id="carName0"></b><span id="carSpec0"></span></button><button id="ride1"><canvas width="360" height="112" id="pic1"></canvas><b id="carName1"></b><span id="carSpec1"></span></button><button id="ride2"><canvas width="360" height="112" id="pic2"></canvas><b id="carName2"></b><span id="carSpec2"></span></button><button id="ride3"><canvas width="360" height="112" id="pic3"></canvas><b id="carName3"></b><span id="carSpec3"></span></button></div></div></section>
+<h2>Выберите автомобиль</h2><div id="rides"><button id="ride0"><canvas width="360" height="112" id="pic0"></canvas><b id="carName0"></b><span id="carSpec0"></span></button><button id="ride1"><canvas width="360" height="112" id="pic1"></canvas><b id="carName1"></b><span id="carSpec1"></span></button><button id="ride2"><canvas width="360" height="112" id="pic2"></canvas><b id="carName2"></b><span id="carSpec2"></span></button><button id="ride3"><canvas width="360" height="112" id="pic3"></canvas><b id="carName3"></b><span id="carSpec3"></span></button><button id="ride4"><canvas id="pic4" width="360" height="112"></canvas><b>Городской автобус</b><span>5 · 18 м · 70 км/ч</span></button></div></div></section>
 <section id="atlas" hidden aria-label="Обзор карты">
 <canvas id="plan" aria-label="Карта ЖК Ютаново"></canvas>
 <div class="atlasTop"><button id="closePlan">‹ Меню</button><select id="layout" aria-label="Расстановка машин"><option>Лёгкий</option><option selected>Средний</option><option>Хардкор</option><option>Свободный</option></select><button id="homePlan">Весь ЖК</button></div>
@@ -1333,12 +1337,17 @@ const hardcoreParking=standardParking.concat(tightParking.map(([x,y,a],i)=>({
 const layouts=[lightParking,standardParking,hardcoreParking,lightParking]
 const structures=blocks.map(b=>({...b,a:b.rot,l:b.w/2,w:b.d/2,kind:'Здание'}))
 const bins=wasteSites.map(p=>({...p,l:34,w:20,kind:'Контейнеры'}))
-let mode=0,parked,fixed
+let coach=false,mode=0,parked,fixed
 const depotWalls=[[1672,-334,9,13],[1668,-354.5,2,37.5],[1668,-222.5,2,36.5],[1814,-289,2,103],[1741,-392,73,2],[1741,-186,73,2]].map(([x,y,l,w])=>({x,y,l,w,a:0,kind:'Ограда и КПП'}))
 function configure(index){
  if(index>=4){mode=index;return}
  mode=index
  parked=layouts[mode]
+ if(coach&&mode<3){
+  // Leave the swept corners of the articulated vehicle unobstructed.
+  const corners=[[445,608],[434,512],[443,495],[1286,331],[1347,404],[1339,423],[744,1443],[747,1479]]
+  parked=parked.filter(p=>!corners.some(([x,y])=>Math.hypot(p.x-x,p.y-y)<[38,21,3][mode]))
+ }
  fixed=[...parked,...bins,...(mode===3?[...structures,...depotWalls,...districtParking]:structures.slice(0,11))]
 }
 configure(0)
@@ -1358,13 +1367,14 @@ function pose(){
 }
 function move(p,a,d){return {x:p.x+d*Math.cos(a),y:p.y+d*Math.sin(a)}}
 function bodies(p){
+ if(coach)return busBoxes(p)
  if(mode===5)return [towing.box(p)]
  if(mode===3&&ride)return [{x:p.x,y:p.y,a:p.a,l:fleet[ride].l,w:fleet[ride].w}]
  return [{...move(p,p.a,12),a:p.a,l:11,w:6.7},{...move(p,p.b,-24),a:p.b,l:29,w:6.7}]
 }
 function collision(p){
  for(let [i,body] of bodies(p).entries()){
-   for(let b of fixed)if(hit(body,b))return {body,b,label:(mode===3&&ride?fleet[ride].name:i?'Полуприцеп':'Тягач')+' · '+b.kind.toLowerCase()}
+   for(let b of fixed)if(hit(body,b))return {body,b,label:(coach?(i?'Задняя секция':'Передняя секция'):mode===3&&ride?fleet[ride].name:i?'Полуприцеп':'Тягач')+' · '+b.kind.toLowerCase()}
    if(mode===3){
      if(localTraffic.hits(body))return {body,label:"ДТП"}
      const u=Math.abs(Math.cos(body.a)),v=Math.abs(Math.sin(body.a))
@@ -1372,12 +1382,19 @@ function collision(p){
      if(body.x-x<limits[0]||body.x+x>limits[2]||body.y-y<limits[1]||body.y+y>limits[3])return {body,label:'Граница карты'}
      continue
    }
+   if(coach){
+    for(const axle of i?[-7]:[-17.5,11.5]){
+     const q=move(body,body.a,axle)
+     if(!nearAsphalt(q.x,q.y,-1))return {body,label:'Съезд с дороги'}
+    }
+    continue
+   }
    for(let d of [-body.l,0,body.l]){
     const q=move(body,body.a,d)
     if(!nearAsphalt(q.x,q.y,-1))return {body,label:'Съезд с дороги'}
    }
  }
- if(Math.abs(wrap(p.a-p.b))>1.3)return {label:'Слишком острый угол сцепки'}
+ if(Math.abs(wrap(p.a-p.b))>1.3)return {label:coach?'Слишком сильный сгиб автобуса':'Слишком острый угол сцепки'}
  if(mode!==3&&(p.s<58||Math.hypot(p.x-ref(p.s).x,p.y-ref(p.s).y)>42))return {label:'Выезд за маршрут'}
 }
 function locate(p){
@@ -1392,16 +1409,16 @@ function locate(p){
 const unitsPerMetre=5.5,maxKmh=70
 function step(p,dt,steer,gas,brake,stop){
  const target=stop?0:gas?maxKmh*unitsPerMetre/3.6:brake?-28:0
- const accel=stop?155:p.v*target<0?108:gas?35:brake?27:23
+ const accel=coach?(stop?145:p.v*target<0?98:gas?28:brake?22:18):stop?155:p.v*target<0?108:gas?35:brake?27:23
  p.v+=clamp(target-p.v,-accel*dt,accel*dt)
  // A short tap makes a fine correction. Releasing the key immediately stops steering.
  if(p.wheel*steer<=0)p.wheel=0
  p.wheel+=clamp(steer-p.wheel,-dt*5,dt*5)
- const ds=p.v*dt,k=p.wheel*(.039-.00014*Math.abs(p.v))
+ const ds=p.v*dt,k=p.wheel*(coach?.027-.000105*Math.abs(p.v):.039-.00014*Math.abs(p.v))
  const mid=p.a+ds*k/2
  p.x+=ds*Math.cos(mid);p.y+=ds*Math.sin(mid)
  p.a+=ds*k
- p.b+=ds*Math.sin(mid-p.b)/38
+ p.b+=coach?ds*(Math.sin(mid-p.b)-8*k*Math.cos(mid-p.b))/31:ds*Math.sin(mid-p.b)/38
  if(mode!==3)locate(p)
 }
 
@@ -1728,6 +1745,9 @@ const fleet=[
  {name:'Спорткар',max:150,l:12.6,w:5.9,color:'#ff5343',drag:40,brake:166,accel:69,turn:.063}
 ]
 let ride=0
+let busTimes=[0,0,0]
+try{const times=JSON.parse(localStorage.getItem('yu-bus-times'));if(Array.isArray(times)&&times.length===3)busTimes=times}catch{}
+
 function drawRide(p,i){
  const f=fleet[i]
  at(p.x,p.y,p.a,()=>{
@@ -1759,8 +1779,12 @@ function showFleet(which=3){
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,360,112)
   if(i){g.setTransform(7,0,0,7,180,54);drawRide({x:0,y:0,a:0},i)}
   else{g.setTransform(4.2,0,0,4.2,245,53);truck({x:0,y:0,a:0,b:0})}
-  $('ride'+i).onclick=()=>{ride=i;$('garage').inert=false;selectMode(choosing,true)}
+  $('ride'+i).onclick=()=>{coach=false;ride=i;$('garage').inert=false;selectMode(choosing,true)}
  })
+ $('ride4').hidden=which===4
+ g=$('pic4').getContext('2d');g.setTransform(3.3,0,0,3.3,200,55);g.clearRect(-60,-16,110,34)
+ articulated({x:0,y:0,a:0,b:0})
+ $('ride4').onclick=()=>{ride=0;coach=true;$('garage').inert=false;selectMode(3,true)}
  g=old;$('ride'+(which===4&&!ride?1:ride)).focus()
 }
 $('fleetBack').onclick=()=>{$('fleet').hidden=true;$('garage').inert=false;$('m'+choosing).focus()}
@@ -1782,8 +1806,8 @@ function selectMode(index,chosen=false){
  $('fleet').hidden=true;$('lift').hidden=true;$('time').style.color=''
  if(!available(index))return
  configure(index)
- best=progress.times[mode]||0
- $('modeTitle').textContent=mode===3?fleet[ride].name:modes[mode];$('fill').style.background='';$('arrow').style.transform='';$('hint').style.background=''
+ best=(coach?busTimes:progress.times)[mode]||0
+ $('modeTitle').textContent=coach?(mode===3?'Автобус':'Автобус · '+modes[mode]):mode===3?fleet[ride].name:modes[mode];$('fill').style.background='';$('arrow').style.transform='';$('hint').style.background=''
  $('garage').hidden=true;$('ui').hidden=false
  $('mini').setAttribute('aria-label',mode===5?'Эвакуатор и площадка у МЦД':mode===4?'Поиск места':mode===3?'Карта района':'Схема круга')
  $('scene').setAttribute('aria-label',mode===5?'Доставьте нарушителей на площадку':mode===4?'Припаркуйтесь на свободном месте':mode===3?'Свободная поездка по району':'Круг по часовой стрелке без касаний')
@@ -1793,23 +1817,29 @@ function selectMode(index,chosen=false){
 }
 function menu(){
  sound.quiet()
- clearKeys();state='menu'
+ clearKeys();coach=false;state='menu'
  $('garage').hidden=false;$('ui').hidden=true;$('shade').hidden=true
  $('home').hidden=false;$('difficulty').hidden=true
- $('rule').textContent=parkBest?'Лучшая парковка · '+duration(parkBest):'Выберите режим мышью или клавишами 1–4'
+ $('rule').textContent=parkBest?'Лучшая парковка · '+duration(parkBest):'Выберите режим мышью или клавишами 1–5'
  $('m4').onclick=()=>selectMode(4);$('m5').onclick=()=>selectMode(5)
  $('m3').onclick=()=>selectMode(3)
- $('challenge').onclick=()=>{
+ function challenge(isBus){
+  coach=isBus
+  $('difficultyName').textContent=coach?'Городской автобус':'Испытание на фуре'
+  showLevels()
   $('home').hidden=true;$('difficulty').hidden=false
   $('rule').textContent='Объедьте ЖК по часовой стрелке и вернитесь на старт'
   $('m0').focus()
  }
- $('goBack').onclick=()=>{menu();$('challenge').focus()}
+ $('challenge').onclick=()=>challenge(false)
+ $('urban').onclick=()=>challenge(true)
+ $('goBack').onclick=()=>{const id=coach?'urban':'challenge';menu();$(id).focus()}
+ function showLevels(){
  for(let i=0;i<3;i++){
-  const b=$('m'+i),bestTime=progress.times[i]
+  const b=$('m'+i),bestTime=(coach?busTimes:progress.times)[i]
   b.innerHTML='<em>0'+(i+1)+'</em><span><b>'+modes[i]+'</b><small>'+descriptions[i]+'</small>'+(bestTime?'<small class="record">'+duration(bestTime)+'</small>':'')+'</span><strong>›</strong>'
   b.onclick=()=>selectMode(i)
- }
+ }}
  drawCity()
 }
 // Keep static roads and footprints on two small canvases.
@@ -1848,8 +1878,55 @@ function size(){
  W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2,Math.max(1,Math.sqrt(2800000/(W*H))))
  if(canvas.width!==Math.floor(W*dpr))canvas.width=W*dpr
  if(canvas.height!==Math.floor(H*dpr))canvas.height=H*dpr
- scale=Math.max(.95,Math.min(W/163,H/(W<550?352:296),4))*[1,1.31,.68][detail]*1.15
+ scale=Math.max(.95,Math.min(W/163,H/(W<550?352:296),4))*[1,1.31,.68][detail]*(coach?.96:1.15)
 }
+function hinge(p){return move(p,p.a,-8)}
+function busBoxes(p){
+ const h=hinge(p)
+ return [{...move(h,p.a,25.5),a:p.a,l:25.5,w:7},{...move(h,p.b,-24),a:p.b,l:24,w:7}]
+}
+function articulated(p){
+ const h=hinge(p),blue='#0087df',glass='#102e47'
+ const angle=wrap(p.b-p.a)
+ // Pleats bridge the two rigid ends, widening on the outside of a bend.
+ at(h.x,h.y,p.a,()=>{
+  const edge=(t,y)=>[(-5*Math.cos(angle)-y*Math.sin(angle))*(1-t)+5*t,(-5*Math.sin(angle)+y*Math.cos(angle))*(1-t)+y*t]
+  for(let i=0;i<12;i++){
+   const a=i/12,b=(i+1)/12
+   poly([...edge(a,-6.5),...edge(b,-6.5),...edge(b,6.5),...edge(a,6.5)],i%2?'#576878':'#a7b3bd')
+  }
+ })
+ for(const front of [false,true])at(h.x,h.y,front?p.a:p.b,()=>{
+  const x=front?4:-48,w=front?47:44
+  rect(x+1,-6,w,14,'#10233065')
+  rect(x,-7,w,14,glass);rect(x+.5,-6.4,w-1,12.8,blue)
+  for(const k of [-1,1]){
+   for(let i=x+2;i<x+w-6;i+=5)rect(i,k*5.7-.85,4.55,1.7,glass)
+   for(const a of front?[8,37]:[-31])rect(a-2,k*6-.95,4,1.9,'#162434')
+  }
+  for(const a of front?[13,43]:[-40,-13]){
+   rect(a-3,4.8,6,2,glass);rect(a-.25,4.8,.5,2,'#90cef3')
+  }
+  rect(x+1,-5,w-2,10,'#39adf0');rect(x+1,-4.5,w-2,9,'#098de0')
+  const ac=front?19:-36
+  rect(ac,-3.9,14,8,'#175378');rect(ac,-4,13.4,7.4,'#dde9ee')
+  for(let i of [3.4,10]){oval(ac+i,-.3,2.7,2.7,'#738998');oval(ac+i,-.3,1,1,'#bccdd6')}
+  if(front){
+   rect(47,-6,3.8,12,glass);rect(48,-5,1,10,'#5da3be')
+   for(const k of [-1,1]){
+    rect(48,k*7-1,1,2.4,glass);rect(48,k*8-.7,3,1.4,glass)
+    rect(50,k*5.5-.9,1.3,1.8,'#fff7b2')
+   }
+   g.fillStyle='white';g.textAlign='center';g.font='bold 5px sans-serif';g.fillText('46',40,1.8)
+  }else{
+   rect(-47,-5,2,10,glass)
+   for(let i=0;i<6;i++)rect(-44+i,-3,.55,6,'#13507a')
+   for(const k of [-1,1])rect(-48,k*5-1,1.6,2,held('stop')||held('back')?'#ff4331':'#a32a32')
+   g.fillStyle='white';g.textAlign='center';g.font='bold 4px sans-serif';g.fillText('МОСКВА',-13,1.4,15)
+  }
+ })
+}
+
 function truck(p){
  const iron='#263a49',black='#142332',gold='#ffbf27',orange='#d77c16'
  function axle(x){for(let y of [-7,4.7]){rect(x-2.2,y,4.4,2.3,black);rect(x-1.6,y+.6,3.2,1,'#607587')}}
@@ -1991,7 +2068,8 @@ function render(t){
    ctx.strokeRect(limits[0]+2,limits[1]+2,map.width-4,map.height-4)
    ctx.setLineDash([])
  }
- if(mode===3&&ride)drawRide(rig,ride)
+ if(coach)articulated(rig)
+ else if(mode===3&&ride)drawRide(rig,ride)
  else if(mode<4)truck(rig)
  if(crash){
   const p=crash.b??crash.body
@@ -2034,13 +2112,13 @@ function pause(){
   modal('ЮТАНОВО  /  ПАУЗА','Свободная поездка','Езжайте в любом направлении до границ карты. Объезжайте здания и припаркованные машины. Газ — ↑, руль — ← и →, тормоз и задний ход — ↓.','Продолжить')
   return
  }
- modal('ЮТАНОВО  /  ПАУЗА','Круг без касаний','Объедьте ЖК по часовой стрелке и вернитесь к клетчатой линии. Следите за полуприцепом на поворотах. Руль полностью ручной. Для небольшой коррекции коротко нажмите стрелку. Газ — ↑, руль — ← и →, тормоз и задний ход — ↓. На телефоне удерживайте кнопки.','Продолжить')
+ modal('ЮТАНОВО  /  ПАУЗА','Круг без касаний','Объедьте ЖК по часовой стрелке и вернитесь к клетчатой линии. Следите за '+(coach?'задней секцией':'полуприцепом')+' на поворотах. Руль полностью ручной. Для небольшой коррекции коротко нажмите стрелку. Газ — ↑, руль — ← и →, тормоз и задний ход — ↓. На телефоне удерживайте кнопки.','Продолжить')
 }
 function resume(){
  if(mode>=4&&(state==='win'||state==='crash')){reset();return}
  if(state==='win'){
   if(practice)reset()
-  else selectMode(mode+1)
+  else if(coach&&mode===2)selectMode(3,true);else selectMode(mode+1)
   return
  }
  if(state==='crash'){
@@ -2059,9 +2137,9 @@ function finishRun(){
  }
  const record=!best||elapsed<best
  const unlocked=!testerBuild&&progress.open===mode
- if(record){best=elapsed;progress.times[mode]=best}
- if(progress.open===mode)progress.open=mode+1
- saveProgress()
+ if(record){best=elapsed;(coach?busTimes:progress.times)[mode]=best}
+ if(coach){try{localStorage.setItem('yu-bus-times',JSON.stringify(busTimes))}catch{persistent=false}}
+ else{if(progress.open===mode)progress.open=mode+1;saveProgress()}
  const result=duration(elapsed)+' • '+(record?'Новый рекорд':'Лучшее время '+duration(best))
  modal('КРУГ ЗАВЕРШЁН','Без касаний!',result+(unlocked?'. Открыт режим «'+modes[mode+1]+'».':'')+(!persistent?' Прогресс доступен только на этой странице.':''),'Далее · '+modes[mode+1])
 }
@@ -3013,15 +3091,15 @@ addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey)return
  if(!$('fleet').hidden){
   if(e.code==='Escape')$('fleetBack').onclick()
-  if(!e.repeat&&/^Digit[1-4]$/.test(e.code)){const b=$('ride'+(Number(e.code.at(-1))-(choosing===4?0:1)));if(b&&!b.hidden)b.onclick()}
+  if(!e.repeat&&/^Digit[1-5]$/.test(e.code)){const b=$('ride'+(Number(e.code.at(-1))-(choosing===4?0:1)));if(b&&!b.hidden)b.onclick()}
   return
  }
  if(!atlas.hidden){if(e.code==='Escape')$('closePlan').onclick();return}
  if(state==='menu'){
    const layer=!$('difficulty').hidden
    if(e.code==='Escape'&&layer)$('goBack').onclick()
-   if(!e.repeat&&(layer?/^Digit[1-3]$/:/^Digit[1-4]$/).test(e.code)){
-    const n=Number(e.code.at(-1))-1;$(layer?'m'+n:['m4','m5','challenge','m3'][n]).onclick()
+   if(!e.repeat&&(layer?/^Digit[1-3]$/:/^Digit[1-5]$/).test(e.code)){
+    const n=Number(e.code.at(-1))-1;$(layer?'m'+n:['m4','m5','challenge','m3','urban'][n]).onclick()
    }else if(e.code==='Enter'&&!e.repeat&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();$(layer?'m0':'m4').onclick()}
    return
  }
